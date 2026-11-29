@@ -45,10 +45,12 @@ vi.mock('./supabaseClient', () => ({
         }).then(resolve, reject); },
       }; return q;
     },
-    rpc(_name, args) {
+    rpc(name, args) {
       const taskId = crypto.randomUUID();
-      db.tasks.push({ id: taskId, group_id: args.p_group_id, title: args.p_title, details: args.p_details, kind: args.p_kind, deadline: args.p_deadline, creator_id: db.currentUser.id });
-      args.p_assignees.forEach(assignee_id => db.task_assignments.push({ id: crypto.randomUUID(), task_id: taskId, group_id: args.p_group_id, assignee_id, status: 'Open' }));
+      const complaint = name === 'submit_group_complaint';
+      db.tasks.push({ id: taskId, group_id: args.p_group_id, title: args.p_title, details: args.p_details, kind: complaint ? 'Complaint' : args.p_kind, deadline: args.p_deadline, creator_id: db.currentUser.id });
+      const assignees = complaint ? [db.groups.find(group => group.id === args.p_group_id).owner_id] : args.p_assignees;
+      assignees.forEach(assignee_id => db.task_assignments.push({ id: crypto.randomUUID(), task_id: taskId, group_id: args.p_group_id, assignee_id, status: 'Open' }));
       queueMicrotask(() => db.channels.forEach(channel => channel.handlers.filter(item => item.table === 'tasks').forEach(item => item.callback())));
       return Promise.resolve({ data: taskId, error: null });
     },
@@ -74,7 +76,7 @@ beforeEach(() => {
   ];
   db.member_contacts = [
     { user_id: ownerId, email: 'owner@example.com', phone: '' },
-    { user_id: secondId, email: 'second@example.com', phone: '' },
+    { user_id: secondId, email: 'second@example.com', phone: '9000000001' },
     { user_id: thirdId, email: 'third@example.com', phone: '' },
   ];
   db.groups = [{ id: groupId, name: 'Pilot Society', kind: 'Society', owner_id: ownerId }];
@@ -127,4 +129,40 @@ it('shows an assignee status change in another open group session', async () => 
   await person.selectOptions(within(assigneeView.container).getByLabelText('My status for Repair light'), 'Done');
   await waitFor(() => expect(db.task_assignments[0].status).toBe('Done'));
   await waitFor(() => expect(within(ownerView.container).getByText('Done', { selector: 'span' })).toBeTruthy());
+});
+
+it('lets an ordinary member submit a complaint to the owner without task-management access', async () => {
+  const person = userEvent.setup();
+  db.currentUser = { id: secondId, email: 'second@example.com', user_metadata: { full_name: 'Regan Shah' } };
+  render(<SharedWorkspace />);
+  await person.click(await screen.findByRole('button', { name: 'New complaint' }));
+  expect(screen.queryByRole('button', { name: 'New task' })).toBeNull();
+  await person.type(screen.getByRole('textbox', { name: 'Title' }), 'Water supply interrupted');
+  await person.type(screen.getByRole('textbox', { name: 'Details' }), 'No water this morning.');
+  await person.click(screen.getByRole('button', { name: 'Submit complaint' }));
+  await waitFor(() => expect(db.tasks).toHaveLength(1));
+  expect(db.tasks[0].kind).toBe('Complaint');
+  expect(db.tasks[0].deadline).toBeNull();
+  expect(db.task_assignments[0].assignee_id).toBe(ownerId);
+});
+
+it('keeps role controls in Settings and sign out in Profile', async () => {
+  const person = userEvent.setup();
+  render(<SharedWorkspace />);
+  await screen.findByRole('button', { name: 'New task' });
+  expect(screen.queryByRole('button', { name: 'Create a group' })).toBeNull();
+  expect(within(screen.getByLabelText('Current group')).getByRole('option', { name: '+ Create a group' })).toBeTruthy();
+  await person.click(screen.getByRole('button', { name: 'Settings' }));
+  const settings = screen.getByRole('dialog');
+  expect(within(settings).getByText('Roles and permissions')).toBeTruthy();
+  expect(within(settings).queryByText('Sign out')).toBeNull();
+  await person.click(within(settings).getAllByRole('button', { name: 'Edit' })[1]);
+  await person.clear(screen.getByRole('textbox', { name: 'Role or title' }));
+  await person.type(screen.getByRole('textbox', { name: 'Role or title' }), 'Electrician');
+  await person.click(screen.getByRole('checkbox', { name: 'Can create and assign tasks' }));
+  await person.click(screen.getByRole('button', { name: 'Save member' }));
+  await waitFor(() => expect(db.group_members[1].role_label).toBe('Electrician'));
+  expect(db.group_members[1].can_manage_tasks).toBe(true);
+  await person.click(screen.getByRole('button', { name: 'Profile' }));
+  expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Sign out' })).toBeTruthy();
 });

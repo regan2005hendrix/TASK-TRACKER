@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { assignmentSummary, parseInviteEmails, searchMembers } from './sharedModel';
+import { assignmentSummary, memberIdentity, parseInviteEmails, searchMembers } from './sharedModel';
 
 it('finds people with the same first name by surname and flat without collapsing them', () => {
   const members = [
@@ -11,6 +11,8 @@ it('finds people with the same first name by surname and flat without collapsing
   expect(searchMembers(members, '104')).toHaveLength(2);
   expect(searchMembers(members, 'shah').map(item => item.id)).toEqual(['two']);
   expect(searchMembers(members, 'three@').map(item => item.id)).toEqual(['three']);
+  expect(memberIdentity({ display_name: 'Regan Shah', flat_label: '104', phone: '9000000001', email: 'hidden@example.com' }))
+    .toBe('Regan Shah (104) · 9000000001');
 });
 
 it('reviews pasted invitation addresses and ignores duplicates', () => {

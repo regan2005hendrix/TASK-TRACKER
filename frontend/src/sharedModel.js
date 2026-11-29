@@ -5,10 +5,10 @@ export function memberName(member) {
   return member?.display_name?.trim() || 'Member';
 }
 
-export function memberIdentity(member, { includeEmail = true } = {}) {
+export function memberIdentity(member, { includePhone = true } = {}) {
   if (!member) return 'Member';
-  return [memberName(member), member.flat_label && `Flat ${member.flat_label}`, includeEmail && member.email]
-    .filter(Boolean).join(' · ');
+  const name = `${memberName(member)}${member.flat_label ? ` (${member.flat_label})` : ''}`;
+  return [name, includePhone && member.phone].filter(Boolean).join(' · ');
 }
 
 export function searchMembers(members, query) {
@@ -18,7 +18,7 @@ export function searchMembers(members, query) {
     (a.flat_label || '').localeCompare(b.flat_label || '') ||
     (a.email || '').localeCompare(b.email || ''));
   if (!needle) return sorted;
-  return sorted.filter(member => [member.display_name, member.flat_label, member.email, member.role_label]
+  return sorted.filter(member => [member.display_name, member.flat_label, member.email, member.phone, member.role_label]
     .some(value => String(value || '').toLocaleLowerCase().includes(needle)));
 }
 

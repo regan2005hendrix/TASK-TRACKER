@@ -19,3 +19,5 @@ User feedback on 28 November 2026: the original screenshot's text was too large.
 User feedback on 28 November 2026: keep Group settings and application Settings separate. Place a visible Settings gear next to the group selector on mobile. Use darker green for Done and darker red for Blocked status controls with legible white text.
 
 User decision on 29 November 2026: people should sign in with Google, and a task update by one group member should become visible to other members. Keep task data in the shared database and isolate groups with row-level security.
+
+User feedback on 29 November 2026: ordinary members need to submit complaints even though only owners or task managers create and assign tasks. Put role and permission editing in Settings. Keep Profile as its own header action with Sign out inside it. Offer group creation through the group selector instead of a separate header button. In visible member and assignee labels, show full name with optional flat number and the authorised phone number, rather than email beside the name.
