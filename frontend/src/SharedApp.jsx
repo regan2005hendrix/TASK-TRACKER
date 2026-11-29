@@ -17,7 +17,12 @@ export function SharedApp() {
   const [panel,setPanel] = useState(''), [busy,setBusy] = useState(false), [message,setMessage] = useState('');
   const [textSize,setTextSize] = useState(() => localStorage.getItem('task-tracker-text-size') || 'Medium');
   const group = groups.find(item => item.id === groupId);
-  const nameById = id => members.find(item => item.id === id)?.display_name || (id === user?.id ? displayName(user) : 'Member');
+  const nameById = id => {
+    const member = members.find(item => item.id === id);
+    if (!member) return id === user?.id ? displayName(user) : 'Member';
+    return members.some(item => item.id !== id && item.display_name === member.display_name)
+      ? `${member.display_name} · ${member.email}` : member.display_name;
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -81,8 +86,8 @@ export function SharedApp() {
     });
   }
   async function invite(event) {
-    event.preventDefault(); const email = String(new FormData(event.currentTarget).get('email')).trim().toLowerCase();
-    await act(async()=>{ check(await supabase.from('group_invitations').insert({group_id:groupId,email,invited_by:user.id})); setMessage(`Invitation saved for ${email}. Ask them to sign in with this address.`); event.currentTarget.reset(); });
+    event.preventDefault(); const form = event.currentTarget; const email = String(new FormData(form).get('email')).trim().toLowerCase();
+    await act(async()=>{ check(await supabase.from('group_invitations').insert({group_id:groupId,email,invited_by:user.id})); setMessage(`Invitation saved for ${email}. Ask them to sign in with this address.`); form.reset(); });
   }
   async function join(invitation) {
     await act(async()=>{ check(await supabase.from('group_members').insert({group_id:invitation.group_id,user_id:user.id})); check(await supabase.from('group_invitations').delete().eq('group_id',invitation.group_id).eq('email',invitation.email)); await loadWorkspace(); setGroupId(invitation.group_id); setMessage('You joined the group.'); });
@@ -116,7 +121,7 @@ export function SharedApp() {
     {panel==='group'&&<><h2>Create group</h2><form onSubmit={createGroup}><label>Group name<input name="name" required maxLength={60}/></label><label>Group type<select name="kind">{kinds.map(k=><option key={k}>{k}</option>)}</select></label><button className="primary" disabled={busy}>Create group</button></form></>}
     {panel==='members'&&<><h2>{group?.name||'Groups'} members</h2>{group?.owner_id===user.id&&<form onSubmit={invite}><label>Invite by Google account email<input name="email" type="email" required placeholder="person@example.com"/></label><button className="primary" disabled={busy}>Add invitation</button></form>}{members.map(m=><p key={m.id}>{m.display_name} · {m.email}</p>)}{group?.owner_id!==user.id&&<p className="muted">Only the group creator can invite members.</p>}</>}
     {panel==='settings'&&<><h2>Settings</h2><label>Text size<select value={textSize} onChange={e=>{setTextSize(e.target.value);localStorage.setItem('task-tracker-text-size',e.target.value)}}>{['Small','Medium','Large'].map(x=><option key={x}>{x}</option>)}</select></label><p>Signed in as {user.email}</p></>}
-    {panel==='new'&&<><h2>New task or complaint</h2><form onSubmit={createTask}><label>Type<select name="kind"><option>Task</option><option>Complaint</option></select></label><label>Title<input name="title" required maxLength={120}/></label><label>Details<textarea name="details" maxLength={2000}/></label><label>Assigned to<select name="assignee" required>{members.map(m=><option key={m.id} value={m.id}>{m.display_name}</option>)}</select></label><label>Deadline<input name="deadline" type="date" required/></label><button className="primary" disabled={busy||!members.length}>Create task</button></form></>}
+    {panel==='new'&&<><h2>New task or complaint</h2><form onSubmit={createTask}><label>Type<select name="kind"><option>Task</option><option>Complaint</option></select></label><label>Title<input name="title" required maxLength={120}/></label><label>Details<textarea name="details" maxLength={2000}/></label><label>Assigned to<select name="assignee" required>{members.map(m=><option key={m.id} value={m.id}>{m.display_name} · {m.email}</option>)}</select></label><label>Deadline<input name="deadline" type="date" required/></label><button className="primary" disabled={busy||!members.length}>Create task</button></form></>}
     {panel.startsWith('update:')&&(()=>{const t=tasks.find(t=>t.id===panel.slice(7));if(!t)return null;const canChange=t.assignee_id===user.id||t.creator_id===user.id;return <><h2>Add update</h2><form onSubmit={e=>{e.preventDefault();const data=new FormData(e.currentTarget);updateStatus(t,canChange?data.get('status'):t.status,String(data.get('note')))}}><label>Status<select name="status" defaultValue={t.status} disabled={!canChange}>{statuses.map(s=><option key={s}>{s}</option>)}</select></label><label>Progress note<textarea name="note" required maxLength={2000}/></label><button className="primary" disabled={busy}>Save update</button></form></>})()}
   </section></div>}</div>;
 }

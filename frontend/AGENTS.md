@@ -4,7 +4,7 @@
 
 Use the universal task/complaint workflow for societies, clubs and small teams. The selected reference is the amber/lilac/cream mockup (`exec-287bcb45-82eb-43d1-97c1-a6037cb5198f.png`); retain the top-left product name and group selector, single task list, and direct row status dropdowns. The page heading is “Tasks and complaints”. Use the exact statuses Open, In progress, Blocked and Done.
 
-The current milestone is Google sign-in and a shared Supabase task workspace. Keep the existing browser-local preview labeled honestly until the signed-in flow is deployed and checked with two real accounts. Consult the root README and docs/SHARED_BACKEND_SETUP.md for setup and verification status before claiming readiness.
+The current milestone is Google sign-in and a shared Supabase task workspace. The signed-in flow passed a live two-account check on the feature branch preview; the stable site still runs the browser-local version. Preserve the existing 10 MB photo workflow before replacing the stable site, and verify group isolation with an unrelated signed-in account. Consult the root README and docs/SHARED_BACKEND_SETUP.md for setup and verification status before claiming readiness.
 
 Run the local server yourself and open the preview in the browser available to this environment. Do not give the user server-start instructions when you can run it.
 

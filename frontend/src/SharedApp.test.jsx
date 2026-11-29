@@ -92,3 +92,23 @@ it('updates an already-open second session after a status change',async()=>{
   await person.selectOptions(within(first.container).getByLabelText('Status for Book room'),'Done');
   await waitFor(()=>expect(within(second.container).getByLabelText('Status for Book room').value).toBe('Done'));
 });
+
+it('saves an invitation without showing a form error after the async request',async()=>{
+  const person=userEvent.setup();
+  render(<SharedApp/>);
+  await screen.findByRole('button',{name:'Book room'});
+  await person.click(screen.getByRole('button',{name:'Members'}));
+  await person.type(screen.getByRole('textbox',{name:'Invite by Google account email'}),'new@example.com');
+  await person.click(screen.getByRole('button',{name:'Add invitation'}));
+  await waitFor(()=>expect(backend.group_invitations).toEqual([expect.objectContaining({email:'new@example.com'})]));
+  expect((await screen.findByRole('status')).textContent).toContain('Invitation saved for new@example.com');
+  expect(screen.getByRole('textbox',{name:'Invite by Google account email'}).value).toBe('');
+});
+
+it('distinguishes members with the same display name in the task list',async()=>{
+  backend.profiles[1].display_name='Alice';
+  backend.tasks[0].assignee_id=backend.profiles[1].id;
+  render(<SharedApp/>);
+  await screen.findByRole('button',{name:'Book room'});
+  expect(screen.getByText('Alice · b@example.com')).toBeTruthy();
+});

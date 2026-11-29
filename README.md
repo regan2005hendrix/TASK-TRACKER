@@ -4,7 +4,7 @@ A universal task and complaint tracker for societies, clubs, and small teams. Th
 
 ## Current milestone
 
-Interactive frontend built from the user-selected amber/lilac/cream mockup. **This is a browser-local preview, not a shared production service.**
+The stable URL still runs the browser-local preview. A separate [Google sign-in and shared-task preview](https://task-tracker-preview-git-feat-google-shar-20b70b-loan-readiness.vercel.app/) is available from the `feat/google-shared-tasks` branch.
 
 - Create a task or complaint with details, one assignee, and deadline.
 - Search and filter by status or tasks assigned to the sample current user.
@@ -18,7 +18,7 @@ The lantern photograph is AI-generated illustrative demo imagery, not evidence o
 
 ## Run locally
 
-Hosted preview: [Open Task Tracker](https://task-tracker-preview-five.vercel.app). Deployed to the new Vercel project `task-tracker-preview` on 28 November 2026. Data is still saved only in each browser; the preview does not share tasks between users or devices.
+Stable browser-local preview: [Open Task Tracker](https://task-tracker-preview-five.vercel.app). Google sign-in and shared-task preview: [Open shared Task Tracker](https://task-tracker-preview-git-feat-google-shar-20b70b-loan-readiness.vercel.app/). The two URLs currently run different versions.
 
 Requires Node.js and npm. From `frontend/`:
 
@@ -31,21 +31,21 @@ Open `http://localhost:5173`. Build with `npm run build`; run interaction checks
 
 ## Stack and next milestone
 
-This design milestone uses the Product Design React/Vite starter and Phosphor icons with plain CSS design tokens. It differs from the earlier proposed Next.js/TypeScript production stack; no Next.js backend has been implemented. Retain the approved interface when establishing the shared backend, with Supabase Auth/Postgres/Storage and a protected scheduled email worker. Reassess Next.js at that integration step rather than presenting the preview as that stack.
+The app uses React, Vite, Phosphor icons and plain CSS. The shared preview uses Supabase Auth, Postgres, row-level security and Realtime. No Next.js backend or email worker has been implemented.
 
 One notification channel is planned: email. Real sending needs a sender domain, provider configuration, and verified scheduled execution. WhatsApp is deferred and would use the official Business Platform.
 
 ## Shared account work in progress — 29 November 2026
 
-The `feat/google-shared-tasks` branch adds a Google sign-in screen and a Supabase-backed workspace. Group creators can invite members by email; signed-in members can join, view shared tasks, change allowed statuses, add notes, and read status history. Task and history changes subscribe to Supabase Realtime. This branch is not yet the public deployment.
+The `feat/google-shared-tasks` branch adds a Google sign-in screen and a Supabase-backed workspace. Group creators can invite members by email; signed-in members can join, view shared tasks, change allowed statuses, add notes, and read status history. Task and history changes subscribe to Supabase Realtime. This branch is deployed at the shared preview URL above, but has not replaced the stable site.
 
-The dedicated Supabase project has six new public tables, 19 row-level security policies, and realtime publication for tasks and task events. The migration source is in `supabase/migrations/20261129041258_shared_tasks.sql`. It was run through the Supabase SQL Editor; the CLI migration history still needs reconciliation before any future `db push`. Google OAuth credentials and a live two-account test remain pending. The branch's two-account component simulation passes, but that is not a real sign-in test. Shared photo evidence and notifications are still pending; the local preview's photo storage does not become shared automatically.
+The dedicated Supabase project has six new public tables, 19 row-level security policies, and realtime publication for tasks and task events. The migration source is in `supabase/migrations/20261129041258_shared_tasks.sql`. It was run through the Supabase SQL Editor; the CLI migration history still needs reconciliation before any future `db push`. Google OAuth and a live two-account sign-in, invite, task, status, note, realtime and reload check passed on 29 November 2026. A third unrelated account has not yet been used to check group isolation. Shared photo evidence and notifications are still pending; the local preview's photo storage does not become shared automatically.
 
-See [shared backend setup](docs/SHARED_BACKEND_SETUP.md) for the exact remaining configuration and verification steps.
+See [shared backend setup](docs/SHARED_BACKEND_SETUP.md) for the exact remaining verification and integration steps.
 
 ## Verification
 
-Production build and five component interaction tests passed on 28 November 2026. See `design-qa.md` for the current visual verification limit and `docs/CODEX_EVIDENCE.md` for lifecycle evidence. Build success is not proof of a rendered visual match or live multiuser functionality.
+The shared branch build and nine component interaction tests passed on 29 November 2026. The live two-account check above verifies the core shared flow. See `design-qa.md` and `docs/CODEX_EVIDENCE.md` for further evidence and limits.
 
 ## Contest
 

@@ -70,3 +70,11 @@ Component interaction tests and setup documentation were added during the fronte
 - Kept the live deployment on the browser-local build pending a real two-account check. Shared photo evidence and notifications remain future work.
 - Pushed commit `7334495` on the feature branch. Vercel reported its branch deployment Ready, and the browser showed the Google sign-in screen. Set Supabase Site URL to the stable Task Tracker URL and added the exact feature preview and stable URL to the redirect allow list.
 - A read-only REST request with only the publishable key returned HTTP 401 and `permission denied for table tasks`, confirming anonymous users cannot read the task table through the Data API. Authenticated group isolation still needs a real-account test.
+
+## Live two-account test — 29 November 2026
+
+- After correcting Google's callback URI, two different Google accounts signed in to the branch preview in independent browser sessions.
+- Account A created a group and invited account B. The invitation was saved, and account B joined it. A frontend bug showed an error after the save because the form event was used after an asynchronous request; the branch now captures the form before awaiting and has a regression test.
+- Account A assigned a task to B. B's already-open task list showed the new task without refreshing. B changed its status from Open to In progress; A's already-open list and status history updated. B added a progress note; A saw it without refreshing. B reloaded and the status and history persisted.
+- Identical Google display names made the two members ambiguous. The branch now shows email addresses where names collide and always shows email in the assignee selector. A mobile CSS rule that hid Settings in the shared version was also corrected.
+- The shared branch build and nine component interaction tests pass. This does not verify shared photo evidence, email reminders, or isolation against a third unrelated account. The stable public URL still runs the browser-local version.

@@ -63,4 +63,6 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 .shared-panel form>.primary{margin-top:18px;justify-self:end}
 .shared-panel>p{overflow-wrap:anywhere}
 @media(max-width:800px){.shared-app .topbar{gap:14px}.shared-app .brand{font-size:17px}.shared-app .group-select{max-width:160px}.shared-app .topbar nav{gap:8px}.shared-app .topbar nav button{font-size:12px}.shared-app .topbar nav button svg{display:none}.shared-app .task-row{grid-template-columns:1fr 145px}.shared-app .task-title{grid-column:1/-1}.shared-app .assignee{grid-column:1}.shared-app .deadline{grid-column:1}.shared-app .status-picker{grid-column:2;grid-row:2/4}.shared-app .task-detail{grid-template-columns:1fr}}
+@media(max-width:800px){.shared-app .topbar nav>button:nth-child(2){display:inline-flex}}
+@media(max-width:480px){.shared-app .topbar nav>button:not(.profile){display:inline-flex}}
 @media(max-width:480px){.shared-app .topbar{flex-wrap:wrap;height:auto;padding:14px}.shared-app .brand{height:42px}.shared-app .group-select{flex:1;max-width:none}.shared-app .topbar nav{width:100%;justify-content:space-around}.shared-app main{padding-top:24px}.shared-app .page-heading{gap:8px}.shared-app h1{font-size:23px}.shared-app .new-task{font-size:13px;padding:9px}.shared-app .task-row{grid-template-columns:1fr 130px}}
