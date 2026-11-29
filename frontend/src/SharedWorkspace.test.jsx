@@ -7,7 +7,7 @@ import { JSDOM } from 'jsdom';
 
 const db = vi.hoisted(() => ({
   currentUser: null, profiles: [], member_contacts: [], groups: [], group_members: [],
-  group_invitations: [], tasks: [], task_assignments: [], task_events: [], task_evidence: [], channels: [],
+  group_invitations: [], role_requests: [], tasks: [], task_assignments: [], task_events: [], task_evidence: [], channels: [],
 }));
 vi.mock('./supabaseClient', () => ({
   signInWithGoogle: vi.fn(),
@@ -46,6 +46,23 @@ vi.mock('./supabaseClient', () => ({
       }; return q;
     },
     rpc(name, args) {
+      if (name === 'submit_role_request') {
+        const existing = db.role_requests.find(item => item.group_id === args.p_group_id && item.member_id === db.currentUser.id && item.status === 'Pending');
+        const request = existing || { id: crypto.randomUUID(), group_id: args.p_group_id, member_id: db.currentUser.id, status: 'Pending' };
+        Object.assign(request, { requested_role: args.p_role, wants_task_management: args.p_wants_task_management });
+        if (!existing) db.role_requests.push(request);
+        return Promise.resolve({ data: request.id, error: null });
+      }
+      if (name === 'review_role_request') {
+        const request = db.role_requests.find(item => item.id === args.p_request_id);
+        request.status = args.p_approve ? 'Approved' : 'Declined';
+        if (args.p_approve) {
+          const member = db.group_members.find(item => item.group_id === request.group_id && item.user_id === request.member_id);
+          member.role_label = request.requested_role;
+          if (request.wants_task_management) member.can_manage_tasks = true;
+        }
+        return Promise.resolve({ data: null, error: null });
+      }
       const taskId = crypto.randomUUID();
       const complaint = name === 'submit_group_complaint';
       db.tasks.push({ id: taskId, group_id: args.p_group_id, title: args.p_title, details: args.p_details, kind: complaint ? 'Complaint' : args.p_kind, deadline: args.p_deadline, creator_id: db.currentUser.id });
@@ -85,7 +102,7 @@ beforeEach(() => {
     { group_id: groupId, user_id: secondId, flat_label: 'A-104', role_label: 'Resident', can_manage_tasks: false },
     { group_id: groupId, user_id: thirdId, flat_label: 'A-106', role_label: 'Secretary', can_manage_tasks: true },
   ];
-  db.group_invitations = []; db.tasks = []; db.task_assignments = []; db.task_events = []; db.task_evidence = []; db.channels = [];
+  db.group_invitations = []; db.role_requests = []; db.tasks = []; db.task_assignments = []; db.task_events = []; db.task_evidence = []; db.channels = [];
 });
 afterEach(cleanup);
 
@@ -146,7 +163,7 @@ it('lets an ordinary member submit a complaint to the owner without task-managem
   expect(db.task_assignments[0].assignee_id).toBe(ownerId);
 });
 
-it('keeps role controls in Settings and sign out in Profile', async () => {
+it('keeps role controls and sign out in Profile while Settings holds display preferences', async () => {
   const person = userEvent.setup();
   render(<SharedWorkspace />);
   await screen.findByRole('button', { name: 'New task' });
@@ -154,9 +171,11 @@ it('keeps role controls in Settings and sign out in Profile', async () => {
   expect(within(screen.getByLabelText('Current group')).getByRole('option', { name: '+ Create a group' })).toBeTruthy();
   await person.click(screen.getByRole('button', { name: 'Settings' }));
   const settings = screen.getByRole('dialog');
-  expect(within(settings).getByText('Roles and permissions')).toBeTruthy();
+  expect(within(settings).queryByText('Manage member roles')).toBeNull();
   expect(within(settings).queryByText('Sign out')).toBeNull();
-  await person.click(within(settings).getAllByRole('button', { name: 'Edit' })[1]);
+  await person.click(screen.getByRole('button', { name: 'Profile' }));
+  expect(within(screen.getByRole('dialog')).getByText('Manage member roles')).toBeTruthy();
+  await person.click(within(screen.getByRole('dialog')).getAllByRole('button', { name: 'Edit' })[1]);
   await person.clear(screen.getByRole('textbox', { name: 'Role or title' }));
   await person.type(screen.getByRole('textbox', { name: 'Role or title' }), 'Electrician');
   await person.click(screen.getByRole('checkbox', { name: 'Can create and assign tasks' }));
@@ -165,4 +184,18 @@ it('keeps role controls in Settings and sign out in Profile', async () => {
   expect(db.group_members[1].can_manage_tasks).toBe(true);
   await person.click(screen.getByRole('button', { name: 'Profile' }));
   expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Sign out' })).toBeTruthy();
+});
+
+it('lets a member request a title in Profile while their task access stays unchanged until approval', async () => {
+  const person = userEvent.setup();
+  db.currentUser = { id: secondId, email: 'second@example.com', user_metadata: { full_name: 'Regan Shah' } };
+  render(<SharedWorkspace />);
+  await screen.findByRole('button', { name: 'New complaint' });
+  await person.click(screen.getByRole('button', { name: 'Profile' }));
+  await person.clear(screen.getByRole('textbox', { name: 'Request a role or title' }));
+  await person.type(screen.getByRole('textbox', { name: 'Request a role or title' }), 'Electrician');
+  await person.click(screen.getByRole('button', { name: 'Send role request' }));
+  await waitFor(() => expect(db.role_requests[0].requested_role).toBe('Electrician'));
+  expect(db.group_members[1].role_label).toBe('Resident');
+  expect(db.group_members[1].can_manage_tasks).toBe(false);
 });

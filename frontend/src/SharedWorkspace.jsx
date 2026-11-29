@@ -22,6 +22,7 @@ export function SharedWorkspace() {
   const [user, setUser] = useState(null), [authLoading, setAuthLoading] = useState(true);
   const [groups, setGroups] = useState([]), [groupId, setGroupId] = useState(''), [invitations, setInvitations] = useState([]);
   const [members, setMembers] = useState([]), [pending, setPending] = useState([]), [tasks, setTasks] = useState([]), [assignments, setAssignments] = useState([]);
+  const [roleRequests, setRoleRequests] = useState([]);
   const [events, setEvents] = useState([]), [evidence, setEvidence] = useState([]), [avatarUrls, setAvatarUrls] = useState({}), [evidenceUrls, setEvidenceUrls] = useState({});
   const [view, setView] = useState('tasks'), [panel, setPanel] = useState(''), [expanded, setExpanded] = useState('');
   const [search, setSearch] = useState(''), [directorySearch, setDirectorySearch] = useState(''), [mine, setMine] = useState(false), [filter, setFilter] = useState('All statuses');
@@ -33,6 +34,7 @@ export function SharedWorkspace() {
   const canManage = Boolean(isOwner || myMembership?.can_manage_tasks);
   const memberById = id => members.find(member => member.id === id);
   const memberLabel = id => memberIdentity(memberById(id), { includePhone: canManage || id === user?.id });
+  const duplicateName = member => members.filter(item => item.display_name?.trim().toLowerCase() === member.display_name?.trim().toLowerCase() && item.flat_label === member.flat_label).length > 1;
 
   useEffect(() => {
     let mounted = true;
@@ -63,10 +65,11 @@ export function SharedWorkspace() {
   async function loadGroup(id = groupId) {
     if (!id) return;
     try {
-      const [membershipRows, taskRows, invitationRows] = await Promise.all([
+      const [membershipRows, taskRows, invitationRows, roleRequestRows] = await Promise.all([
         supabase.from('group_members').select('group_id,user_id,flat_label,role_label,can_manage_tasks').eq('group_id', id),
         supabase.from('tasks').select('id,group_id,title,details,kind,creator_id,deadline,created_at').eq('group_id', id).order('created_at', { ascending: false }),
         supabase.from('group_invitations').select('group_id,email,flat_label,role_label,can_manage_tasks').eq('group_id', id),
+        supabase.from('role_requests').select('id,group_id,member_id,requested_role,wants_task_management,status,created_at,reviewed_at').eq('group_id', id).order('created_at', { ascending: false }),
       ]);
       const membership = check(membershipRows), taskData = check(taskRows);
       const ids = membership.map(item => item.user_id);
@@ -81,7 +84,7 @@ export function SharedWorkspace() {
         ...profiles.find(profile => profile.id === item.user_id),
         ...contacts.find(contact => contact.user_id === item.user_id),
       })));
-      setTasks(taskData); setAssignments(check(assignmentRows)); setPending(check(invitationRows));
+      setTasks(taskData); setAssignments(check(assignmentRows)); setPending(check(invitationRows)); setRoleRequests(check(roleRequestRows));
       const paths = profiles.map(profile => profile.avatar_path).filter(Boolean);
       if (paths.length) {
         const signed = check(await supabase.storage.from('profile-photos').createSignedUrls(paths, 3600));
@@ -117,6 +120,7 @@ export function SharedWorkspace() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'task_events' }, () => { if (expanded) loadTaskDetail(expanded); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'task_evidence', filter: `group_id=eq.${groupId}` }, () => { if (expanded) loadTaskDetail(expanded); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'group_members', filter: `group_id=eq.${groupId}` }, () => loadGroup(groupId))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'role_requests', filter: `group_id=eq.${groupId}` }, () => loadGroup(groupId))
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [groupId, user?.id, expanded]);
@@ -165,6 +169,22 @@ export function SharedWorkspace() {
       if (isOwner) patch.can_manage_tasks = values.get('canManage') === 'on';
       check(await supabase.from('group_members').update(patch).eq('group_id', groupId).eq('user_id', member.id));
       await loadGroup(); setPanel(''); setMessage('Member details saved.');
+    });
+  }
+  async function requestRole(event) {
+    event.preventDefault(); const values = new FormData(event.currentTarget);
+    await act(async () => {
+      check(await supabase.rpc('submit_role_request', {
+        p_group_id: groupId, p_role: String(values.get('role') || '').trim(),
+        p_wants_task_management: values.get('canManage') === 'on',
+      }));
+      await loadGroup(); setMessage('Role request sent to the group owner and task managers in the app.');
+    });
+  }
+  async function reviewRole(request, approve) {
+    await act(async () => {
+      check(await supabase.rpc('review_role_request', { p_request_id: request.id, p_approve: approve }));
+      await loadGroup(); setMessage(approve ? 'Role request approved.' : 'Role request declined.');
     });
   }
   async function saveProfile(event) {
@@ -272,8 +292,11 @@ export function SharedWorkspace() {
       {panel === 'group-settings' && <><h2>Group settings</h2><form onSubmit={event => { event.preventDefault(); const values = new FormData(event.currentTarget); act(async () => { check(await supabase.from('groups').update({ name: String(values.get('name')).trim(), kind: values.get('kind') }).eq('id', groupId)); await loadWorkspace(); setPanel(''); setMessage('Group settings saved.'); }); }}><label>Group name<input name="name" required maxLength={60} defaultValue={group.name} /></label><label>Group type<select name="kind" defaultValue={group.kind}>{groupKinds.map(kind => <option key={kind}>{kind}</option>)}</select></label><button className="primary" disabled={busy}>Save group</button></form></>}
       {panel === 'invite' && <><h2>Invite members</h2><p className="muted">Enter one Google account email per line. For one person, you can also set their flat, title, and task-management access.</p><form onSubmit={invite}><label>Email addresses<textarea name="emails" required placeholder="person@example.com" /></label><label>Flat number, optional<input name="flat" maxLength={24} placeholder="A-104" /></label><label>Role or title, optional<input name="role" maxLength={60} placeholder="Secretary" /></label><label className="checkbox-line"><input name="canManage" type="checkbox" />Can create and assign tasks</label><button className="primary" disabled={busy}>Save invitations</button></form><p className="muted">Invitations are saved here. They do not send email yet.</p></>}
       {panel.startsWith('member:') && (() => { const member = memberById(panel.slice(7)); return member && <><h2>Edit member</h2><p>{memberIdentity(member)}</p>{member.email && <p className="muted">Account email: {member.email}</p>}<form onSubmit={event => saveMember(event, member)}><label>Flat number<input name="flat" maxLength={24} defaultValue={member.flat_label} /></label><label>Role or title<input name="role" maxLength={60} defaultValue={member.role_label} /></label>{isOwner && <label className="checkbox-line"><input name="canManage" type="checkbox" defaultChecked={member.can_manage_tasks} />Can create and assign tasks</label>}<button className="primary" disabled={busy}>Save member</button></form></>; })()}
-      {panel === 'profile' && <><h2>My profile</h2><form onSubmit={saveProfile}><label>Full name<input name="name" required maxLength={100} defaultValue={myMembership?.display_name || displayName(user)} /></label><label>Phone number, optional<input name="phone" type="tel" maxLength={32} defaultValue={myMembership?.phone || ''} /></label><p className="muted">Your Google account: {user.email}</p><button className="primary" disabled={busy}>Save profile</button></form><label className="attach">Upload profile photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadProfilePhoto} /></label><small>JPG, PNG or WebP · up to 2 MB</small><button className="secondary signout-action" onClick={() => supabase.auth.signOut()}>Sign out</button></>}
-      {panel === 'settings' && <><h2>Settings</h2><label>Text size<select value={textSize} onChange={event => { setTextSize(event.target.value); localStorage.setItem('task-tracker-text-size', event.target.value); }}>{['Small', 'Medium', 'Large'].map(size => <option key={size}>{size}</option>)}</select></label>{canManage && <section className="settings-roles"><h3>Roles and permissions</h3><p className="muted">Titles describe people. Only the group owner can grant task-management access.</p>{members.map(member => <div className="settings-role-row" key={member.id}><span><strong>{memberIdentity(member, { includePhone: false })}</strong><small>{member.role_label || 'No title'} · {group.owner_id === member.id ? 'Owner' : member.can_manage_tasks ? 'Task manager' : 'Member'}</small></span><button className="secondary" onClick={() => setPanel(`member:${member.id}`)}>Edit</button></div>)}</section>}<p className="muted">Email reminders are not connected yet.</p></>}
+      {panel === 'profile' && <><h2>My profile</h2><form onSubmit={saveProfile}><label>Full name<input name="name" required maxLength={100} defaultValue={myMembership?.display_name || displayName(user)} /></label><label>Phone number, optional<input name="phone" type="tel" maxLength={32} defaultValue={myMembership?.phone || ''} /></label><p className="muted">Your Google account: {user.email}</p><button className="primary" disabled={busy}>Save profile</button></form><label className="attach">Upload profile photo<input type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadProfilePhoto} /></label><small>JPG, PNG or WebP · up to 2 MB</small>
+        {myMembership && <section className="profile-roles"><h3>My role in {group.name}</h3><p>{myMembership.role_label || 'No title'} · {isOwner ? 'Owner' : canManage ? 'Task manager' : 'Member'}</p><p className="muted">Your title describes your work. Task-management access is approved separately by the group owner.</p>{!isOwner && <form onSubmit={requestRole}><label>Request a role or title<input name="role" required maxLength={60} defaultValue={roleRequests.find(item => item.member_id === user.id && item.status === 'Pending')?.requested_role || myMembership.role_label || ''} placeholder="Secretary, Electrician, Resident…" /></label><label className="checkbox-line"><input name="canManage" type="checkbox" defaultChecked={roleRequests.find(item => item.member_id === user.id && item.status === 'Pending')?.wants_task_management || false} />Request permission to create and assign tasks</label><button className="secondary" disabled={busy}>Send role request</button><p className="muted">The owner or a task manager can review your title. Only the owner can grant task-management access. The request appears in their app; automatic email is not connected yet.</p></form>}</section>}
+        {canManage && <section className="profile-roles"><h3>Role requests</h3>{roleRequests.filter(item => item.status === 'Pending').map(request => <div className="settings-role-row" key={request.id}><span><strong>{memberIdentity(memberById(request.member_id), { includePhone: false })}</strong><small>Wants: {request.requested_role}{request.wants_task_management ? ' · Task-management access' : ''}</small></span>{request.wants_task_management && !isOwner ? <small>Owner review required</small> : <div className="role-actions"><button className="secondary" disabled={busy} onClick={() => reviewRole(request, true)}>Approve</button><button className="secondary" disabled={busy} onClick={() => reviewRole(request, false)}>Decline</button></div>}</div>)}{!roleRequests.some(item => item.status === 'Pending') && <p className="muted">No pending requests.</p>}<h3>Manage member roles</h3><p className="muted">Two accounts may share a name. Use the flat, phone or account suffix to identify the right person.</p>{members.map(member => <div className="settings-role-row" key={member.id}><span><strong>{memberIdentity(member, { includePhone: false })}</strong><small>{member.role_label || 'No title'} · {group.owner_id === member.id ? 'Owner' : member.can_manage_tasks ? 'Task manager' : 'Member'}{duplicateName(member) ? ` · Account ${member.id.slice(0, 8)}` : ''}{member.phone ? ` · ${member.phone}` : ''}</small></span><button className="secondary" onClick={() => setPanel(`member:${member.id}`)}>Edit</button></div>)}</section>}
+        <button className="secondary signout-action" onClick={() => supabase.auth.signOut()}>Sign out</button></>}
+      {panel === 'settings' && <><h2>Settings</h2><label>Text size<select value={textSize} onChange={event => { setTextSize(event.target.value); localStorage.setItem('task-tracker-text-size', event.target.value); }}>{['Small', 'Medium', 'Large'].map(size => <option key={size}>{size}</option>)}</select></label><p className="muted">Email reminders are not connected yet.</p></>}
       {panel === 'new' && <><h2>{canManage ? 'New task or complaint' : 'New complaint'}</h2>{!canManage && <p className="muted">Your complaint goes to the group owner. They can assign someone to handle it.</p>}<form onSubmit={createTask}>{canManage && <label>Type<select name="kind"><option>Task</option><option>Complaint</option></select></label>}<label>Title<input name="title" required maxLength={120} /></label><label>Details<textarea name="details" maxLength={2000} /></label><label>{canManage ? 'Deadline' : 'Requested date, optional'}<input name="deadline" type="date" required={canManage} /></label>{canManage && <MemberPicker members={members} selected={selected} onChange={setSelected} />}<button className="primary" disabled={busy || (canManage && !selected.length)}>{canManage ? `Create for ${selected.length} member${selected.length === 1 ? '' : 's'}` : 'Submit complaint'}</button></form></>}
       {panel.startsWith('update:') && (() => { const item = assignments.find(value => value.id === panel.slice(7)); return item && item.assignee_id === user.id && <><h2>Add progress update</h2><form onSubmit={event => { event.preventDefault(); const values = new FormData(event.currentTarget); changeStatus(item, values.get('status'), String(values.get('note'))); }}><label>Status<select name="status" defaultValue={item.status}>{statuses.map(status => <option key={status}>{status}</option>)}</select></label><label>What changed?<textarea name="note" required maxLength={2000} /></label><button className="primary" disabled={busy}>Save update</button></form></>; })()}
       {panel.startsWith('reassign:') && (() => { const item = assignments.find(value => value.id === panel.slice(9)); const available = members.filter(member => member.id === item?.assignee_id || !assignments.some(other => other.task_id === item?.task_id && other.assignee_id === member.id)); return item && canManage && <><h2>Reassign task</h2><p>Current assignee: {memberLabel(item.assignee_id)}</p><form onSubmit={event => reassign(event, item)}><label>New assignee<select name="member" defaultValue={item.assignee_id}>{available.map(member => <option key={member.id} value={member.id}>{memberIdentity(member)}</option>)}</select></label><p className="muted">The change will appear in history. The new assignee starts at Open.</p><button className="primary" disabled={busy}>Save reassignment</button></form></>; })()}

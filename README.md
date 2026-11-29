@@ -7,13 +7,13 @@ A universal task and complaint tracker for societies, clubs, and small teams. Th
 The [shared preview](https://task-tracker-preview-git-feat-google-shar-20b70b-loan-readiness.vercel.app/) runs from `feat/google-shared-tasks` with Google sign-in, Supabase storage, and group-scoped database access. The [stable URL](https://task-tracker-preview-five.vercel.app/) still runs the earlier browser-local prototype.
 
 - Group owners invite people by Google account email. An invitation is saved in the app; the owner shares the app link separately.
-- Owners grant task-management access in Settings. A typed title such as “Secretary” or “Electrician” does not grant access by itself.
+- Profile shows each member's group title and access. Members can request a new title or task-management access there; the owner or a task manager reviews titles, while only the owner grants task-management access. A typed title such as “Secretary” or “Electrician” does not grant access by itself.
 - Owners and task managers assign one task or complaint to one or many group members. Each assignee changes only their own status.
 - Ordinary members can submit complaints to the group owner, with an optional requested date.
 - The task list supports search, status and Mine filters. Details show assignees, status history, progress notes and shared photos up to 10 MB.
-- The member directory shows names, optional flat labels, roles and authorised phone numbers. Email is kept for invitations and manager-only account details, rather than beside task assignees.
+- The member directory shows names, optional flat labels, roles and authorised phone numbers. Profile's roster adds an account suffix when two Google accounts have the same name and flat label. Email is kept for invitations and manager-only account details, rather than beside task assignees.
 
-Email reminders, automatic invitation email and WhatsApp are not connected. Quiet-hour settings in the browser-local prototype do not send notifications. The lantern photograph in that prototype is AI-generated illustrative imagery, not evidence of an actual repair.
+Email reminders, automatic invitation and role-request email, and WhatsApp are not connected. Role requests appear in the owner's and task managers' app; a sender provider and domain are needed to deliver email. Quiet-hour settings in the browser-local prototype do not send notifications. The lantern photograph in that prototype is AI-generated illustrative imagery, not evidence of an actual repair.
 
 ## Run locally
 
@@ -38,13 +38,13 @@ One notification channel is planned: email. Real sending needs a sender domain, 
 
 The `feat/google-shared-tasks` branch is deployed at the shared preview URL above, but has not replaced the stable site. The database source is in `supabase/migrations/`. The migrations were run through the Supabase SQL Editor; the CLI migration history still needs reconciliation before any future `db push`.
 
-Google OAuth and a live two-account sign-in, invite, task, status, note, realtime and reload check passed earlier on 29 November 2026. The newer complaint function was executed as an ordinary member inside a rolled-back transaction; its grants were verified and no test task remained. The current owner UI, Settings and Profile were checked live. A full browser run of the new complaint form using the second account and an unrelated-account group-isolation check are still pending.
+Google OAuth and a live two-account sign-in, invite, task, status, note, realtime and reload check passed earlier on 29 November 2026. The complaint and role-request functions were executed as an ordinary member inside rolled-back transactions. Role-request RLS and function grants were checked, and an ordinary member's attempt to update someone else's assignment changed zero rows. The two REGAN HENDRIX entries in the pilot group are distinct Google accounts, one Owner and one Member. A full browser run of the complaint and role-request forms using the second account and an unrelated-account group-isolation check are still pending.
 
 See [shared backend setup](docs/SHARED_BACKEND_SETUP.md) for the exact remaining verification and integration steps.
 
 ## Verification
 
-The shared branch build, 13 component and model tests, and four hosting-contract tests passed on 29 November 2026. See `docs/SHARED_BACKEND_SETUP.md` and `docs/CODEX_EVIDENCE.md` for further evidence and limits.
+The shared branch build, 14 component and model tests, and four hosting-contract tests passed on 29 November 2026. See `docs/SHARED_BACKEND_SETUP.md` and `docs/CODEX_EVIDENCE.md` for further evidence and limits.
 
 ## Contest
 
