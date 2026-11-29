@@ -1,0 +1,19 @@
+# Prototype Instructions
+
+## Approved product direction
+
+Use the universal task/complaint workflow for societies, clubs and small teams. The selected reference is the amber/lilac/cream mockup (`exec-287bcb45-82eb-43d1-97c1-a6037cb5198f.png`); retain the top-left product name and group selector, single task list, and direct row status dropdowns. The page heading is “Tasks and complaints”. Use the exact statuses Open, In progress, Blocked and Done.
+
+The current milestone is local frontend functionality. Label sample identities, illustrative evidence and unavailable notifications honestly. Consult the root README for implemented scope and design-qa.md for the browser verification blocker before claiming readiness.
+
+Run the local server yourself and open the preview in the browser available to this environment. Do not give the user server-start instructions when you can run it.
+
+Before making substantial visual changes, use the Product Design plugin's `get-context` skill when the visual source is unclear or no longer matches the current goal. When the user gives durable prototype-specific design feedback, preferences, or decisions, record them in `AGENTS.md`.
+
+When implementing from a selected generated mock, treat that image as the source of truth for layout, component anatomy, density, spacing, color, typography, visible content, and hierarchy.
+
+Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts/prepare-sites-build.mjs`, and `tests/sites-worker.test.mjs` intact so the same local prototype can be handed to Sites. Before a Sites handoff, run `npm run build` and `npm run test:sites`; the build must leave `dist/client/index.html`, `dist/server/index.js`, and `dist/.openai/hosting.json`.
+
+User feedback on 28 November 2026: the original screenshot's text was too large. Default to Medium and offer Small/Medium/Large in Settings. Accept evidence images up to 10 MB while preserving browser-local storage limitations.
+
+User feedback on 28 November 2026: keep Group settings and application Settings separate. Place a visible Settings gear next to the group selector on mobile. Use darker green for Done and darker red for Blocked status controls with legible white text.

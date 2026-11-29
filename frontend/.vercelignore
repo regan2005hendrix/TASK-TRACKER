@@ -1,0 +1,9 @@
+node_modules
+dist
+.openai
+worker
+tests
+src/*.test.jsx
+AGENTS.md
+scripts
+.env*

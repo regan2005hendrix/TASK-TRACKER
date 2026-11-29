@@ -1,0 +1,54 @@
+# Codex Evidence Pack — working log
+
+Record actual work as it happens. Do not fabricate model settings, tests, commits, or participant feedback.
+
+## Understand — 28 November 2026
+
+- Inspected the initially empty workspace and available development commands.
+- Read the official challenge page and linked submission form; confirmed the eight stages and rubric.
+- Discussed the task-tracker hypothesis and selected friends/college-club coordination as the pilot direction. Recruitment and validation remain pending.
+- Produced PROJECT_BRIEF.md and docs/UNDERSTAND.md.
+- Capabilities used: shell inspection, web research, local document editing.
+- Model/reasoning setting: not independently verified for this session; do not infer from available model names.
+- Verification: official requirements checked; no application exists and no application tests have run.
+
+## Remaining stages
+
+## Plan and Build — 28 November 2026
+
+- User selected the amber/lilac/cream design after reviewing visual alternatives and requested implementation.
+- Applied Product Design image-to-code and image-generation guidance. An asset subagent generated a sample lantern photo; application code was implemented by the primary agent.
+- Created React/Vite interactive frontend using the bundled design starter, Phosphor icons and plain CSS. This differs from the proposed Next.js production stack; see README.
+- Implemented browser-local tasks/complaints, assignment, deadline, filters, status history, progress notes, photos and group preferences.
+- Core implementation artifacts: frontend/src/App.jsx and frontend/src/styles.css.
+- Production build passed. Browser verification was denied by a saved permission after user approval; no alternate browser workaround used. Design QA remains blocked.
+- No authentication, shared database, real reminder sending or deployment exists yet. Pilot group still requires validation.
+- Model and reasoning configuration: not independently verified; no invented model-use record.
+
+## Test, Review, Document, Ship, Automate
+
+Component interaction tests and setup documentation were added during the frontend milestone. All four component tests passed: creation and remount persistence, direct status/history updates, combined filters with empty recovery, and progress-note/status saving. Initial test attempts failed because Node's storage global shadowed simulated-browser storage; the tests now explicitly use a JSDOM Storage instance. Production build passed. These are component tests, not browser visual checks. Full review, visual verification and automation remain pending; do not mark the lifecycle complete.
+
+## Ship — frontend preview, 28 November 2026
+
+- User requested a new Vercel project and deployment to view the preview.
+- Created `task-tracker-preview` in the LOAN READINESS team using authenticated Vercel CLI after the connector returned an access error.
+- Added `frontend/vercel.json` for the Vite build and `dist/client` output. Local environment files and Vercel link metadata are excluded from Git.
+- Deployment `dpl_F9QpAKrWL3nNU4jSrP6YtXRJeDWA` reports Ready. Vercel assigned the first deployment the production target.
+- Preview: https://task-tracker-preview-five.vercel.app
+- Public HTML returned HTTP 200 with the correct application title. Rendered browser verification remains outstanding.
+- This deployment hosts the browser-local frontend only; it does not add authentication, shared storage or email delivery.
+
+## Design feedback and redeployment — 28 November 2026
+
+- User reported oversized typography and the 1 MB image limit from the hosted preview.
+- Set Medium as the default text scale and added Small/Medium/Large in Settings, persisted with local preferences.
+- Increased accepted image size to 10 MB. New photo blobs use IndexedDB; metadata remains in the local task record. Existing inline photos remain compatible.
+- Production build and four existing component tests passed. Image persistence was not exercised in a browser here.
+
+## Settings and status color revision — 28 November 2026
+
+- Split Group settings (group name/type) from Settings (text size/quiet hours).
+- Added a visible mobile Settings gear beside the group selector.
+- Darkened Done to green and Blocked to red with white labels.
+- Build and five component tests passed, including the distinct settings flow. Browser visual verification remains outstanding.
