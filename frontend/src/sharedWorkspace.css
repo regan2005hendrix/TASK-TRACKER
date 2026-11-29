@@ -1,6 +1,8 @@
 .workspace-v2 .header-link{font-size:14px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;white-space:nowrap}
 .workspace-v2 .topbar .profile-trigger{gap:8px}
 .workspace-v2 .profile-trigger .directory-avatar{width:32px;height:32px;font-size:12px}
+.workspace-v2 .topbar nav .profile-trigger>.directory-avatar.avatar-fallback{display:grid}
+.workspace-v2 .topbar nav .profile-trigger>span:last-child{display:inline}
 .workspace-v2 .shared-panel .signout-action{display:flex;width:100%;margin-top:24px}
 .settings-roles{margin-top:28px;border-top:1px solid #e1dce4;padding-top:24px}
 .settings-roles h3{font-size:18px;margin-bottom:8px}

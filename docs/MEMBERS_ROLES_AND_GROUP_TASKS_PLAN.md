@@ -1,6 +1,6 @@
 # Member directory, permissions, and group tasks — draft plan
 
-Status: planning only. This document records the requested direction and open decisions. It does not describe implemented features. The current shared preview has one assignee per task, no flat/phone/profile-photo directory, and allows the task creator or assignee to change status.
+Status: historical plan, now partly implemented. On 29 November 2026 the shared preview gained free-text role labels, owner-granted task-management access, a member directory, multi-assignee tasks, assignee-only status changes, private shared evidence, and member-submitted complaints. Email reminders and the remaining live checks are still pending. The proposal and open questions below record the original design thinking.
 
 ## Goal
 
@@ -79,6 +79,6 @@ Each stage needs a reversible database migration, browser verification with at l
 - [ ] Can task managers edit flat labels and role labels, or only the owner? Recommended: owner and task managers, with changes recorded.
 - [ ] Should bulk invitations send actual email at launch? Current app only stores invitation records; delivery requires the email integration.
 
-## Not implemented by this document
+## Implementation note
 
-No migration, interface, storage bucket, notification channel, or access policy was changed while writing this plan. No real resident contact data should be added to demo fixtures or public screenshots.
+This plan itself made no product changes. Later commits added the migrations, interface, storage buckets and access policies described above. No real resident contact data should be added to demo fixtures or public screenshots.

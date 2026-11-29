@@ -4,21 +4,20 @@ A universal task and complaint tracker for societies, clubs, and small teams. Th
 
 ## Current milestone
 
-The stable URL still runs the browser-local preview. A separate [Google sign-in and shared-task preview](https://task-tracker-preview-git-feat-google-shar-20b70b-loan-readiness.vercel.app/) is available from the `feat/google-shared-tasks` branch.
+The [shared preview](https://task-tracker-preview-git-feat-google-shar-20b70b-loan-readiness.vercel.app/) runs from `feat/google-shared-tasks` with Google sign-in, Supabase storage, and group-scoped database access. The [stable URL](https://task-tracker-preview-five.vercel.app/) still runs the earlier browser-local prototype.
 
-- Create a task or complaint with details, one assignee, and deadline.
-- Search and filter by status or tasks assigned to the sample current user.
-- Change status directly on a row; changes create timestamped history entries.
-- Expand details, record progress notes, and attach JPG/PNG/WebP photos up to 10 MB.
-- Edit group name, type, and quiet-hour preferences locally.
-- Changes persist in this browser's localStorage. Clearing browser data removes them. Photo storage is limited by browser quota.
-- Sample members and identity are clearly labeled. There is no authentication, group isolation, real email delivery, or WhatsApp integration yet. Quiet hours do not trigger notifications.
+- Group owners invite people by Google account email. An invitation is saved in the app; the owner shares the app link separately.
+- Owners grant task-management access in Settings. A typed title such as “Secretary” or “Electrician” does not grant access by itself.
+- Owners and task managers assign one task or complaint to one or many group members. Each assignee changes only their own status.
+- Ordinary members can submit complaints to the group owner, with an optional requested date.
+- The task list supports search, status and Mine filters. Details show assignees, status history, progress notes and shared photos up to 10 MB.
+- The member directory shows names, optional flat labels, roles and authorised phone numbers. Email is kept for invitations and manager-only account details, rather than beside task assignees.
 
-The lantern photograph is AI-generated illustrative demo imagery, not evidence of an actual repair. Uploaded photos remain local to the browser in this milestone.
+Email reminders, automatic invitation email and WhatsApp are not connected. Quiet-hour settings in the browser-local prototype do not send notifications. The lantern photograph in that prototype is AI-generated illustrative imagery, not evidence of an actual repair.
 
 ## Run locally
 
-Stable browser-local preview: [Open Task Tracker](https://task-tracker-preview-five.vercel.app). Google sign-in and shared-task preview: [Open shared Task Tracker](https://task-tracker-preview-git-feat-google-shar-20b70b-loan-readiness.vercel.app/). The two URLs currently run different versions.
+Stable browser-local prototype: [Open Task Tracker](https://task-tracker-preview-five.vercel.app). Shared preview: [Open shared Task Tracker](https://task-tracker-preview-git-feat-google-shar-20b70b-loan-readiness.vercel.app/). The two URLs currently run different versions.
 
 Requires Node.js and npm. From `frontend/`:
 
@@ -31,21 +30,21 @@ Open `http://localhost:5173`. Build with `npm run build`; run interaction checks
 
 ## Stack and next milestone
 
-The app uses React, Vite, Phosphor icons and plain CSS. The shared preview uses Supabase Auth, Postgres, row-level security and Realtime. No Next.js backend or email worker has been implemented.
+The app uses React, Vite, Phosphor icons and plain CSS. The shared preview uses Supabase Auth, Postgres, row-level security, Storage and Realtime. No email worker has been implemented.
 
 One notification channel is planned: email. Real sending needs a sender domain, provider configuration, and verified scheduled execution. WhatsApp is deferred and would use the official Business Platform.
 
 ## Shared account work in progress — 29 November 2026
 
-The `feat/google-shared-tasks` branch adds a Google sign-in screen and a Supabase-backed workspace. Group creators can invite members by email; signed-in members can join, view shared tasks, change allowed statuses, add notes, and read status history. Task and history changes subscribe to Supabase Realtime. This branch is deployed at the shared preview URL above, but has not replaced the stable site.
+The `feat/google-shared-tasks` branch is deployed at the shared preview URL above, but has not replaced the stable site. The database source is in `supabase/migrations/`. The migrations were run through the Supabase SQL Editor; the CLI migration history still needs reconciliation before any future `db push`.
 
-The dedicated Supabase project has six new public tables, 19 row-level security policies, and realtime publication for tasks and task events. The migration source is in `supabase/migrations/20261129041258_shared_tasks.sql`. It was run through the Supabase SQL Editor; the CLI migration history still needs reconciliation before any future `db push`. Google OAuth and a live two-account sign-in, invite, task, status, note, realtime and reload check passed on 29 November 2026. A third unrelated account has not yet been used to check group isolation. Shared photo evidence and notifications are still pending; the local preview's photo storage does not become shared automatically.
+Google OAuth and a live two-account sign-in, invite, task, status, note, realtime and reload check passed earlier on 29 November 2026. The newer complaint function was executed as an ordinary member inside a rolled-back transaction; its grants were verified and no test task remained. The current owner UI, Settings and Profile were checked live. A full browser run of the new complaint form using the second account and an unrelated-account group-isolation check are still pending.
 
 See [shared backend setup](docs/SHARED_BACKEND_SETUP.md) for the exact remaining verification and integration steps.
 
 ## Verification
 
-The shared branch build and nine component interaction tests passed on 29 November 2026. The live two-account check above verifies the core shared flow. See `design-qa.md` and `docs/CODEX_EVIDENCE.md` for further evidence and limits.
+The shared branch build, 13 component and model tests, and four hosting-contract tests passed on 29 November 2026. See `docs/SHARED_BACKEND_SETUP.md` and `docs/CODEX_EVIDENCE.md` for further evidence and limits.
 
 ## Contest
 
