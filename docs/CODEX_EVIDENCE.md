@@ -52,3 +52,10 @@ Component interaction tests and setup documentation were added during the fronte
 - Added a visible mobile Settings gear beside the group selector.
 - Darkened Done to green and Blocked to red with white labels.
 - Build and five component tests passed, including the distinct settings flow. Browser visual verification remains outstanding.
+
+## Integration check — 29 November 2026
+
+- Confirmed dedicated Supabase project `wyqxwzrevhvrdouwjorm` displays the Task Tracker GitHub repository and the `task-tracker-preview` Vercel connection.
+- Published the existing frontend and documentation to the public GitHub repository, preserving its initial commit history.
+- Connected Vercel to that repository on `main`; set the project root to `frontend` and verified Vite build settings.
+- The deployed site still uses browser-local task data. Google provider configuration, shared tables, access policies, photo storage and two-account testing remain pending.

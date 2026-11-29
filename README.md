@@ -37,11 +37,11 @@ One notification channel is planned: email. Real sending needs a sender domain, 
 
 ## Verification
 
-Production build and four component interaction tests passed on 28 November 2026. See `design-qa.md` for the current visual verification limit and `docs/CODEX_EVIDENCE.md` for lifecycle evidence. Build success is not proof of a rendered visual match or live multiuser functionality.
+Production build and five component interaction tests passed on 28 November 2026. See `design-qa.md` for the current visual verification limit and `docs/CODEX_EVIDENCE.md` for lifecycle evidence. Build success is not proof of a rendered visual match or live multiuser functionality.
 
 ## Contest
 
-Stages: Understand, Plan, Build, Test, Review, Document, Ship, Automate. Workshop: 28 November 2026. Stated deadline: one month later; exact cutoff time unconfirmed. The frontend preview is deployed; a public repository and contest submission remain pending.
+Stages: Understand, Plan, Build, Test, Review, Document, Ship, Automate. Workshop: 28 November 2026. Stated deadline: one month later; exact cutoff time unconfirmed. The frontend preview is deployed; the [public repository](https://github.com/regan2005hendrix/TASK-TRACKER) contains the source; contest submission remains pending.
 
 ## Feedback implemented — 28 November 2026
 

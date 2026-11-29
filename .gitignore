@@ -7,3 +7,4 @@ dist/
 .DS_Store
 .vercel/
 .codex-attachments/
+.vercel-project-update.json
