@@ -4,7 +4,7 @@
 
 Use the universal task/complaint workflow for societies, clubs and small teams. The selected reference is the amber/lilac/cream mockup (`exec-287bcb45-82eb-43d1-97c1-a6037cb5198f.png`); retain the top-left product name and group selector, single task list, and direct row status dropdowns. The page heading is “Tasks and complaints”. Use the exact statuses Open, In progress, Blocked and Done.
 
-The current milestone is local frontend functionality. Label sample identities, illustrative evidence and unavailable notifications honestly. Consult the root README for implemented scope and design-qa.md for the browser verification blocker before claiming readiness.
+The current milestone is Google sign-in and a shared Supabase task workspace. Keep the existing browser-local preview labeled honestly until the signed-in flow is deployed and checked with two real accounts. Consult the root README and docs/SHARED_BACKEND_SETUP.md for setup and verification status before claiming readiness.
 
 Run the local server yourself and open the preview in the browser available to this environment. Do not give the user server-start instructions when you can run it.
 
@@ -17,3 +17,5 @@ Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts
 User feedback on 28 November 2026: the original screenshot's text was too large. Default to Medium and offer Small/Medium/Large in Settings. Accept evidence images up to 10 MB while preserving browser-local storage limitations.
 
 User feedback on 28 November 2026: keep Group settings and application Settings separate. Place a visible Settings gear next to the group selector on mobile. Use darker green for Done and darker red for Blocked status controls with legible white text.
+
+User decision on 29 November 2026: people should sign in with Google, and a task update by one group member should become visible to other members. Keep task data in the shared database and isolate groups with row-level security.

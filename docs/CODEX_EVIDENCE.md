@@ -53,9 +53,18 @@ Component interaction tests and setup documentation were added during the fronte
 - Darkened Done to green and Blocked to red with white labels.
 - Build and five component tests passed, including the distinct settings flow. Browser visual verification remains outstanding.
 
-## Integration check — 29 November 2026
+## Integration check ï¿½ 29 November 2026
 
 - Confirmed dedicated Supabase project `wyqxwzrevhvrdouwjorm` displays the Task Tracker GitHub repository and the `task-tracker-preview` Vercel connection.
 - Published the existing frontend and documentation to the public GitHub repository, preserving its initial commit history.
 - Connected Vercel to that repository on `main`; set the project root to `frontend` and verified Vite build settings.
 - The deployed site still uses browser-local task data. Google provider configuration, shared tables, access policies, photo storage and two-account testing remain pending.
+
+## Google sign-in and shared data work â€” 29 November 2026
+
+- Created branch `feat/google-shared-tasks`, Supabase PKCE client, signed-in React workspace, group invites, shared tasks, status history, and realtime subscriptions.
+- Added a versioned SQL migration with six tables, 19 RLS policies, and realtime publication for tasks and task events. Ran it in the dedicated Task Tracker Supabase project's SQL Editor. A read-only count query confirmed all six tables, 19 policies, and both publication entries. CLI migration history still needs reconciliation.
+- Added a mocked two-account test: a status change persists across sessions and reaches an already-open second view through a simulated realtime callback. This does not prove the live OAuth or websocket flow.
+- Created an isolated Google Cloud project `task-tracker-516204`. Consent screen, OAuth client, and Supabase Google provider are not yet configured.
+- Vercel project inspection confirmed GitHub `main` is the production branch. Added the two browser-safe Supabase variables to Preview as Config values; secret and service-role keys remain server-only.
+- Kept the live deployment on the browser-local build pending a real two-account check. Shared photo evidence and notifications remain future work.

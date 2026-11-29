@@ -41,3 +41,26 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 .status-picker.blocked{background:#a83d44;border-color:#812b32;color:#fff}
 @media(max-width:800px){.mobile-settings{display:inline-flex}.topbar nav>button:nth-child(2){display:none}}
 @media(max-width:480px){.topbar{gap:9px}.group-button{min-width:0;flex:1}.group-button span{min-width:0}.group-button strong{max-width:100%}.mobile-settings{display:inline-flex!important}.topbar nav{margin-left:0}}
+
+/* Shared account experience */
+.shared-entry{min-height:100vh;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;max-width:650px;padding:40px;margin:auto;gap:18px}
+.shared-entry h1{font-size:clamp(36px,5vw,64px)}
+.shared-entry p{font-size:18px;line-height:1.5;color:#555}
+.entry-mark{font-size:21px;font-weight:700;border-bottom:4px solid var(--gold);padding-bottom:12px}
+.shared-app .group-select{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;max-width:260px;min-width:130px}
+.shared-app .table-head,.shared-app .task-row{grid-template-columns:minmax(210px,1.8fr) minmax(150px,1fr) minmax(145px,.75fr) minmax(150px,.7fr)}
+.shared-app .task-row{min-height:70px}
+.shared-app .task-detail{margin-bottom:15px}
+.shared-app .topbar nav button{white-space:nowrap}
+.invite-banner{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:16px;border:1px solid #d6bd6a;border-radius:10px;margin-bottom:25px;background:#fff9dc}
+.shared-backdrop{position:fixed;inset:0;display:grid;place-items:center;background:#1e1c2559;z-index:20;padding:15px}
+.shared-panel{position:relative;background:white;border-radius:15px;padding:32px;width:min(520px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 70px #302b2433}
+.shared-panel>.close{position:absolute;right:15px;top:10px;font-size:30px;line-height:1}
+.shared-panel label{display:grid;gap:8px;margin-top:20px;font-weight:600;font-size:14px}
+.shared-panel input,.shared-panel select,.shared-panel textarea{padding:11px 12px;border:1px solid #c9c5ca;border-radius:8px;background:white;width:100%;font-size:16px}
+.shared-panel textarea{min-height:95px;resize:vertical}
+.shared-panel form{display:grid;gap:5px}
+.shared-panel form>.primary{margin-top:18px;justify-self:end}
+.shared-panel>p{overflow-wrap:anywhere}
+@media(max-width:800px){.shared-app .topbar{gap:14px}.shared-app .brand{font-size:17px}.shared-app .group-select{max-width:160px}.shared-app .topbar nav{gap:8px}.shared-app .topbar nav button{font-size:12px}.shared-app .topbar nav button svg{display:none}.shared-app .task-row{grid-template-columns:1fr 145px}.shared-app .task-title{grid-column:1/-1}.shared-app .assignee{grid-column:1}.shared-app .deadline{grid-column:1}.shared-app .status-picker{grid-column:2;grid-row:2/4}.shared-app .task-detail{grid-template-columns:1fr}}
+@media(max-width:480px){.shared-app .topbar{flex-wrap:wrap;height:auto;padding:14px}.shared-app .brand{height:42px}.shared-app .group-select{flex:1;max-width:none}.shared-app .topbar nav{width:100%;justify-content:space-around}.shared-app main{padding-top:24px}.shared-app .page-heading{gap:8px}.shared-app h1{font-size:23px}.shared-app .new-task{font-size:13px;padding:9px}.shared-app .task-row{grid-template-columns:1fr 130px}}

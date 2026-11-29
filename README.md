@@ -9,7 +9,7 @@ Interactive frontend built from the user-selected amber/lilac/cream mockup. **Th
 - Create a task or complaint with details, one assignee, and deadline.
 - Search and filter by status or tasks assigned to the sample current user.
 - Change status directly on a row; changes create timestamped history entries.
-- Expand details, record progress notes, and attach JPG/PNG/WebP photos up to 1 MB.
+- Expand details, record progress notes, and attach JPG/PNG/WebP photos up to 10 MB.
 - Edit group name, type, and quiet-hour preferences locally.
 - Changes persist in this browser's localStorage. Clearing browser data removes them. Photo storage is limited by browser quota.
 - Sample members and identity are clearly labeled. There is no authentication, group isolation, real email delivery, or WhatsApp integration yet. Quiet hours do not trigger notifications.
@@ -34,6 +34,14 @@ Open `http://localhost:5173`. Build with `npm run build`; run interaction checks
 This design milestone uses the Product Design React/Vite starter and Phosphor icons with plain CSS design tokens. It differs from the earlier proposed Next.js/TypeScript production stack; no Next.js backend has been implemented. Retain the approved interface when establishing the shared backend, with Supabase Auth/Postgres/Storage and a protected scheduled email worker. Reassess Next.js at that integration step rather than presenting the preview as that stack.
 
 One notification channel is planned: email. Real sending needs a sender domain, provider configuration, and verified scheduled execution. WhatsApp is deferred and would use the official Business Platform.
+
+## Shared account work in progress — 29 November 2026
+
+The `feat/google-shared-tasks` branch adds a Google sign-in screen and a Supabase-backed workspace. Group creators can invite members by email; signed-in members can join, view shared tasks, change allowed statuses, add notes, and read status history. Task and history changes subscribe to Supabase Realtime. This branch is not yet the public deployment.
+
+The dedicated Supabase project has six new public tables, 19 row-level security policies, and realtime publication for tasks and task events. The migration source is in `supabase/migrations/20261129041258_shared_tasks.sql`. It was run through the Supabase SQL Editor; the CLI migration history still needs reconciliation before any future `db push`. Google OAuth credentials and a live two-account test remain pending. The branch's two-account component simulation passes, but that is not a real sign-in test. Shared photo evidence and notifications are still pending; the local preview's photo storage does not become shared automatically.
+
+See [shared backend setup](docs/SHARED_BACKEND_SETUP.md) for the exact remaining configuration and verification steps.
 
 ## Verification
 
