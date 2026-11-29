@@ -68,3 +68,5 @@ Component interaction tests and setup documentation were added during the fronte
 - Created an isolated Google Cloud project `task-tracker-516204`. Consent screen, OAuth client, and Supabase Google provider are not yet configured.
 - Vercel project inspection confirmed GitHub `main` is the production branch. Added the two browser-safe Supabase variables to Preview as Config values; secret and service-role keys remain server-only.
 - Kept the live deployment on the browser-local build pending a real two-account check. Shared photo evidence and notifications remain future work.
+- Pushed commit `7334495` on the feature branch. Vercel reported its branch deployment Ready, and the browser showed the Google sign-in screen. Set Supabase Site URL to the stable Task Tracker URL and added the exact feature preview and stable URL to the redirect allow list.
+- A read-only REST request with only the publishable key returned HTTP 401 and `permission denied for table tasks`, confirming anonymous users cannot read the task table through the Data API. Authenticated group isolation still needs a real-account test.

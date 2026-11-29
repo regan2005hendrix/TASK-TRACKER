@@ -100,7 +100,7 @@ export function SharedApp() {
     await act(async()=>{
       if (task.status !== status) check(await supabase.from('tasks').update({status}).eq('id',task.id).select('id').single());
       if (note.trim()) check(await supabase.from('task_events').insert({task_id:task.id,actor_id:user.id,status,note:note.trim()}));
-      await loadTasks(); setPanel(''); setMessage('Update saved. Other group members can see it.');
+      await loadTasks(); setPanel(''); setMessage('Update saved.');
     });
   }
   const visible = tasks.filter(t => t.group_id === groupId && (!mine || t.assignee_id === user?.id) && (filter === 'All statuses' || t.status === filter) && `${t.title} ${t.details} ${nameById(t.assignee_id)}`.toLowerCase().includes(search.toLowerCase()));
