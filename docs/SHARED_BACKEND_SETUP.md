@@ -6,13 +6,13 @@
 - The five migrations in `supabase/migrations/` were run in that project's SQL Editor. The complaint and role-request RPCs were confirmed present. An ordinary member called both inside rolled-back transactions, leaving no test complaint or role request.
 - Google Cloud project `task-tracker-516204` has a configured OAuth consent screen and web client. Google sign-in is enabled through Supabase and was verified with two accounts.
 - Vercel project `loan-readiness/tasktracker` has the two browser-safe Supabase variables in **Production and Preview**. The clean production URL is `https://tasktracker-workspace.vercel.app/`. The requested `tasktracker.vercel.app` alias was already in use by another Vercel project.
-- The feature branch preview is `https://task-tracker-preview-git-feat-google-shar-20b70b-loan-readiness.vercel.app/`; live sign-in and shared task updates were verified there on 29 November 2026.
+- The feature branch preview was verified on 29 November 2026. `main` was deployed to the clean production URL on 30 November; a signed-in owner account showed the Members directory, role controls and the pending invitation there.
 - Supabase's Site URL is set to `https://tasktracker-workspace.vercel.app/`. That URL and its path wildcard were added to the auth redirect allow list. The matching JavaScript origin was saved in the Google OAuth web client.
 - The Supabase CLI has no access token, and the connected Supabase plugin currently cannot access this REGAN2 project. The SQL Editor runs have not been recorded in the CLI's migration history. Reconcile all five applied migration versions against this exact project before any future `db push`, using the current CLI help and a verified project link.
 
 ## Google OAuth configuration
 
-1. Google Auth Platform is configured in Google Cloud project `task-tracker-516204` with the **Task Tracker** app. Its publishing status is **Testing** and the Audience page showed **zero test users on 30 November**. Add each pilot account as a test user before asking them to sign in; this can block invitations even when the database record exists.
+1. Google Auth Platform is configured in Google Cloud project `task-tracker-516204` with the **Task Tracker** app. Its publishing status is **Testing**. The Audience page initially showed zero test users on 30 November; the specifically invited account was added with the user's approval and appeared in the test-user list. Add each other pilot account as a test user before asking them to sign in; this can block invitations even when the database record exists.
 2. The **Web application** OAuth client allows the clean production and earlier preview origins. Its authorized redirect URI is `https://wyqxwzrevhvrdouwjorm.supabase.co/auth/v1/callback` (with no trailing dot).
 3. Supabase Authentication → Providers → Google is enabled. Keep the client secret only in Google Cloud and Supabase; it does not belong in Git, Vercel's public variables, or the browser bundle.
 4. Supabase Authentication → URL Configuration has the clean production URL and earlier preview URLs allow-listed. If testing a later deployment with a new host, allow that exact URL too. The app uses Supabase PKCE and redirects back to the current origin with a trailing slash.
@@ -24,7 +24,8 @@
 2. **Passed:** account A signed in, created a group, invited account B; B signed in and joined.
 3. **Passed:** A assigned a task to B. B's already-open view received it without refresh. B changed Open → In progress and added a note; A's already-open view received both. B reloaded and the change persisted.
 4. **Passed:** role controls are in Members, and the compact role-request section is in Profile. An ordinary member called the complaint and role-request endpoints in rolled-back transactions without gaining task-management access. Anonymous execution of role requests is denied. A member could read three group assignments but changed zero rows when trying to update an assignment belonging to the owner.
-5. **Pending:** a full browser run of the complaint and role-request forms with the second account, an unrelated-account group-isolation check, and a shared 10 MB photo upload test.
+5. **Passed on production:** an existing owner Google account signed in through the clean URL and saw the two member accounts, pending invitation, and role controls in Members. Profile showed Role requests without the removed My role and member-management sections.
+6. **Pending:** recipient sign-in and join with the newly allowed account, a full browser run of the complaint and role-request forms with the second account, an unrelated-account group-isolation check, and a shared 10 MB photo upload test.
 
 ## Functional limits
 

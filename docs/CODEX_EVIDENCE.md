@@ -78,3 +78,12 @@ Component interaction tests and setup documentation were added during the fronte
 - Account A assigned a task to B. B's already-open task list showed the new task without refreshing. B changed its status from Open to In progress; A's already-open list and status history updated. B added a progress note; A saw it without refreshing. B reloaded and the status and history persisted.
 - Identical Google display names made the two members ambiguous. The branch now shows email addresses where names collide and always shows email in the assignee selector. A mobile CSS rule that hid Settings in the shared version was also corrected.
 - The shared branch build and nine component interaction tests pass. This does not verify shared photo evidence, email reminders, or isolation against a third unrelated account. The stable public URL still runs the browser-local version.
+
+## Main release and invitation review — 30 November 2026
+
+- Moved member role and task-management controls to the Members directory, removed the “My role in…” and management roster sections from Profile, and retained the compact Role requests section there. The live owner session showed this layout.
+- Found that saving a group invitation did not send an email. Pending invitations now offer a preaddressed draft with the exact recipient, clean app URL, and sign-in/join instructions. The owner must press Send in their email app. Automatic email delivery and reminders remain unimplemented because no sender provider or verified sender domain is configured.
+- Google OAuth remained in Testing. With the user's approval, added the specific invited address from their screenshot as a test user; Google Cloud then showed one test user. The recipient's own sign-in and join are not yet verified.
+- Renamed the existing Vercel project to `tasktracker`. The exact alias `tasktracker.vercel.app` was already in use elsewhere, so assigned `https://tasktracker-workspace.vercel.app/`. Updated Supabase Site URL and redirect allow list and Google OAuth origin for this host.
+- Fast-forwarded and pushed `main` to commit `a325203`. Vercel deployment `dpl_JCZy6YziQRTexvYhWQZZhWfj7pHb` reported Ready with the clean alias. The production page showed Google sign-in; an existing owner account signed in and saw the Members directory, role controls, and pending invitation.
+- Local verification: build passed; 15 component/model tests and four hosting-contract tests passed. Shared 10 MB evidence upload, third-account isolation, and recipient delivery/join have not been verified on production.
