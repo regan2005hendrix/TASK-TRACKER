@@ -11,7 +11,7 @@ create table public.group_email_settings (
 );
 alter table public.group_email_settings enable row level security;
 revoke all on public.group_email_settings from anon, authenticated;
-grant select, insert, update(enabled, quiet_start, quiet_end, time_zone)
+grant select, insert, update(group_id, enabled, quiet_start, quiet_end, time_zone)
   on public.group_email_settings to authenticated;
 create policy email_settings_read on public.group_email_settings for select to authenticated
   using (private.is_group_member(group_id));

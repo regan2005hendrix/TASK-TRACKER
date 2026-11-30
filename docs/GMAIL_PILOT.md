@@ -1,6 +1,6 @@
 # Gmail email pilot
 
-The user chose a no-domain pilot on 30 November 2026. Resend was signed in but cannot send normal member email without a verified domain. This pilot uses Google Apps Script `MailApp` under `regan2005hendrix@gmail.com`. Members will see that Gmail address as sender. The personal Gmail Apps Script quota is 100 recipients per day; this is a small-group pilot, not a 100-member meeting broadcast service.
+The user chose a no-domain pilot on 30 November 2026. Resend was signed in but cannot send normal member email without a verified domain. This pilot uses Google Apps Script `MailApp` under the connected Task Tracker Google account. Members will see that Gmail address as sender. The personal Gmail Apps Script quota is 100 recipients per day; this is a small-group pilot, not a 100-member meeting broadcast service.
 
 ## Current state
 
