@@ -35,9 +35,10 @@ vi.mock('./supabaseClient', () => ({
           if (this.operation === 'insert') {
             rows = (Array.isArray(this.payload) ? this.payload : [this.payload]).map(value => ({ id: crypto.randomUUID(), ...value }));
             db[this.table].push(...rows);
+            queueMicrotask(() => db.channels.forEach(channel => channel.handlers.filter(item => item.table === this.table).forEach(item => item.callback())));
           }
           if (this.operation === 'update') {
-            rows.forEach(row => Object.assign(row, this.payload));
+            rows.forEach(row => Object.assign(row, this.payload, this.table === 'task_assignments' && this.payload.assignee_id ? { status: 'Open' } : {}));
             queueMicrotask(() => db.channels.forEach(channel => channel.handlers.filter(item => item.table === this.table).forEach(item => item.callback())));
           }
           if (this.operation === 'delete') db[this.table] = db[this.table].filter(row => !rows.includes(row));
@@ -134,7 +135,7 @@ it('does not let the task creator change a second member status', async () => {
   expect(screen.queryByRole('button', { name: 'Add progress update' })).toBeNull();
 });
 
-it('shows an assignee status change in another open group session', async () => {
+it('moves a fully done task into history for both group sessions', async () => {
   const person = userEvent.setup();
   db.tasks = [{ id: 'task-1', group_id: groupId, title: 'Repair light', details: '', kind: 'Task', deadline: '2026-12-05', creator_id: ownerId }];
   db.task_assignments = [{ id: 'assignment-1', task_id: 'task-1', group_id: groupId, assignee_id: secondId, status: 'Open' }];
@@ -145,7 +146,57 @@ it('shows an assignee status change in another open group session', async () => 
   await within(assigneeView.container).findByLabelText('My status for Repair light');
   await person.selectOptions(within(assigneeView.container).getByLabelText('My status for Repair light'), 'Done');
   await waitFor(() => expect(db.task_assignments[0].status).toBe('Done'));
-  await waitFor(() => expect(within(ownerView.container).getByText('Done', { selector: 'span' })).toBeTruthy());
+  await waitFor(() => expect(within(ownerView.container).queryByRole('button', { name: 'Repair light' })).toBeNull());
+  await person.click(within(ownerView.container).getByRole('button', { name: 'Task history' }));
+  expect(within(ownerView.container).getByRole('button', { name: 'Repair light' })).toBeTruthy();
+  await person.click(within(assigneeView.container).getByRole('button', { name: 'Task history' }));
+  expect(within(assigneeView.container).getByRole('button', { name: 'Repair light' })).toBeTruthy();
+});
+
+it('keeps a shared task active until every assignee is done', async () => {
+  const person = userEvent.setup();
+  db.tasks = [{ id: 'task-1', group_id: groupId, title: 'Repair tap', details: '', kind: 'Task', deadline: '2026-12-05', creator_id: ownerId }];
+  db.task_assignments = [
+    { id: 'assignment-1', task_id: 'task-1', group_id: groupId, assignee_id: ownerId, status: 'Done' },
+    { id: 'assignment-2', task_id: 'task-1', group_id: groupId, assignee_id: secondId, status: 'Open' },
+  ];
+  render(<SharedWorkspace />);
+  expect(await screen.findByRole('button', { name: 'Repair tap' })).toBeTruthy();
+  await person.click(screen.getByRole('button', { name: 'Task history' }));
+  expect(screen.queryByRole('button', { name: 'Repair tap' })).toBeNull();
+});
+
+it('lets a member leave a note that another group member can read', async () => {
+  const person = userEvent.setup();
+  db.tasks = [{ id: 'task-1', group_id: groupId, title: 'Repair tap', details: '', kind: 'Task', deadline: '2026-12-05', creator_id: ownerId }];
+  db.task_assignments = [{ id: 'assignment-1', task_id: 'task-1', group_id: groupId, assignee_id: secondId, status: 'Blocked' }];
+  const ownerView = render(<SharedWorkspace />);
+  await person.click(await within(ownerView.container).findByRole('button', { name: 'Repair tap' }));
+  await person.click(within(ownerView.container).getByRole('button', { name: 'Leave a note' }));
+  await person.type(screen.getByRole('textbox', { name: 'Note' }), 'An electrician needs to check the wire.');
+  await person.click(screen.getByRole('button', { name: 'Post note' }));
+  await waitFor(() => expect(db.task_events[0].note).toBe('An electrician needs to check the wire.'));
+  db.currentUser = { id: thirdId, email: 'third@example.com', user_metadata: { full_name: 'Regan D Souza' } };
+  const secondView = render(<SharedWorkspace />);
+  await person.click(await within(secondView.container).findByRole('button', { name: 'Repair tap' }));
+  expect(within(secondView.container).getByText('An electrician needs to check the wire.')).toBeTruthy();
+});
+
+it('lets the current assignee reassign to a specialist and resets the task to Open', async () => {
+  const person = userEvent.setup();
+  db.currentUser = { id: secondId, email: 'second@example.com', user_metadata: { full_name: 'Regan Shah' } };
+  db.tasks = [{ id: 'task-1', group_id: groupId, title: 'Repair tap', details: '', kind: 'Task', deadline: '2026-12-05', creator_id: ownerId }];
+  db.task_assignments = [{ id: 'assignment-1', task_id: 'task-1', group_id: groupId, assignee_id: secondId, status: 'Done' }];
+  render(<SharedWorkspace />);
+  await person.click(await screen.findByRole('button', { name: 'Task history' }));
+  await person.click(screen.getByRole('button', { name: 'Repair tap' }));
+  await person.click(screen.getByRole('button', { name: 'Reassign' }));
+  await person.selectOptions(screen.getByRole('combobox', { name: 'New assignee' }), thirdId);
+  await person.click(screen.getByRole('button', { name: 'Save reassignment' }));
+  await waitFor(() => expect(db.task_assignments[0].assignee_id).toBe(thirdId));
+  expect(db.task_assignments[0].status).toBe('Open');
+  await person.click(screen.getByRole('button', { name: 'Active tasks' }));
+  expect(screen.getByRole('button', { name: 'Repair tap' })).toBeTruthy();
 });
 
 it('lets an ordinary member submit a complaint to the owner without task-management access', async () => {
@@ -179,6 +230,9 @@ it('keeps member access in Members and only role requests and sign out in Profil
   expect(within(screen.getByRole('dialog')).getByText('Role requests')).toBeTruthy();
   expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Sign out' })).toBeTruthy();
   await person.click(screen.getByRole('button', { name: 'Members' }));
+  const back = screen.getByRole('button', { name: 'Back to tasks' });
+  const heading = screen.getByRole('heading', { name: 'Members' });
+  expect(back.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   await person.click(within((await screen.findByText('Regan Shah (A-104)')).closest('article')).getByRole('button', { name: 'Edit role and access' }));
   await person.clear(screen.getByRole('textbox', { name: 'Role or title' }));
   await person.type(screen.getByRole('textbox', { name: 'Role or title' }), 'Electrician');

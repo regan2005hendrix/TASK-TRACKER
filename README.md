@@ -11,9 +11,9 @@ Sign in with Google. The group owner creates a group and saves invitations for s
 ## Current features
 
 - Owners and task managers create tasks or complaints, set deadlines, and assign one or several group members. Ordinary members can submit complaints to the owner.
-- Each assignee changes only their own status: Open, In progress, Blocked, or Done. Other group members can see the task and its updates. The app stores tasks, notes, history, and photos in a shared Supabase workspace with group access rules.
-- The task list has search, status and Mine filters. Details show assignees, history, notes, and evidence photos up to 10 MB.
-- Members shows the directory, optional flat labels and phone numbers, pending invitations, and owner/manager role controls. Duplicate names remain separate accounts and show identity hints to managers.
+- Each assignee changes only their own status: Open, In progress, Blocked, or Done. Other group members can see the task and its updates. The current assignee or a task manager may reassign it to another member; the handoff resets status to Open and remains in history. Group members can leave notes visible to the group.
+- The default list shows active tasks, ordered by deadline. A task moves to Task history when every assignee is Done. Search, status and Mine filters work within each view. Details show assignees, status and note history, and evidence photos up to 10 MB.
+- Members shows the directory, optional flat labels and phone numbers, pending invitations, and owner/manager role controls beside each member. A Back to tasks button sits above the Members heading. Duplicate names remain separate accounts and show identity hints to managers.
 - Profile has personal details, a compact **Role requests** section, and Sign out. Members can request a title or task-management access. Only the owner can grant task-management access. Settings holds text size only.
 
 Email reminders, automatic invitation and role-request email, and WhatsApp are **not connected**. One notification channel, email, is planned. It needs a verified sender and delivery provider. The earlier browser-local prototype's quiet-hour preferences do not send notifications.
