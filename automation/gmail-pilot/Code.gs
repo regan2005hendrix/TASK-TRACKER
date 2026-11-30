@@ -67,7 +67,7 @@ function installTaskTrackerTrigger() {
   for (const trigger of ScriptApp.getProjectTriggers()) {
     if (trigger.getHandlerFunction() === 'sendTaskTrackerEmails') ScriptApp.deleteTrigger(trigger);
   }
-  ScriptApp.newTrigger('sendTaskTrackerEmails').timeBased().everyMinutes(15).create();
+  ScriptApp.newTrigger('sendTaskTrackerEmails').timeBased().everyMinutes(5).create();
 }
 
 function sendPilotSelfTest() {

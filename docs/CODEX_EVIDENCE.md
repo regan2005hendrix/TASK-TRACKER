@@ -115,7 +115,7 @@ Component interaction tests and setup documentation were added during the fronte
 
 ## Automate — Gmail pilot, 30 November 2026
 
-- Added a database outbox and owner-controlled email settings with quiet hours; the Google Apps Script sender uses a token kept outside the repository and checks for jobs every 15 minutes.
+- Added a database outbox and owner-controlled email settings with quiet hours; the Google Apps Script sender uses a token kept outside the repository. The initial 15-minute interval was reduced to 5 minutes after pilot feedback.
 - Verified a self-test from the sender's Google account and a real assignment email for the live **Email pilot check** task in the sender's Gmail inbox. The private outbox showed one sent attempt and recorded the assignee's Done update. The task moved from the active list to Task history.
 - Verified quiet-hour deferral with a second task: at 19:29 Asia/Kolkata and a temporary 19:00–08:00 quiet period, a sender run left the email pending with zero attempts. Restoring 20:00–08:00 and running again produced one sent outbox attempt and a received Gmail message. The assignee closed the task, and the normal quiet hours were confirmed in the database.
 - Due-tomorrow and overdue sends still require observation in their real time windows. Invitations and role requests still use manual email drafts.
