@@ -1,6 +1,6 @@
 # Task Tracker
 
-A task and complaint tracker for societies, clubs, and small teams. A group can assign work, follow deadlines, and see each assignee's updates without chasing messages.
+A task, complaint, and meeting tracker for societies, clubs, and small teams. A group can assign work, follow deadlines, schedule meetings, and see each assignee's updates without chasing messages.
 
 ## Live app
 
@@ -10,10 +10,10 @@ Sign in with Google. The group owner creates a group and saves invitations for s
 
 ## Current features
 
-- Owners and task managers create tasks or complaints, set deadlines, and assign one or several group members. Ordinary members can submit complaints to the owner.
+- Owners and task managers create tasks or complaints with deadlines, or meetings with a date and start/end time, and assign one or several group members. Ordinary members can submit complaints to the owner. Meeting times display in each viewer's local time zone.
 - Each assignee changes only their own status: Open, In progress, Blocked, or Done. Other group members can see the task and its updates. The current assignee or a task manager may reassign it to another member; the handoff resets status to Open and remains in history. Group members can leave notes visible to the group.
-- The default list shows active tasks, ordered by deadline. A task moves to Task history when every assignee is Done. Search, status and Mine filters work within each view. Details show assignees, status and note history, and evidence photos up to 10 MB.
-- Members shows the directory, optional flat labels and phone numbers, pending invitations, and owner/manager role controls beside each member. A Back to tasks button sits above the Members heading. Duplicate names remain separate accounts and show identity hints to managers.
+- The default list shows active tasks, ordered by deadline. A task moves to Task history when every assignee is Done. Search, status and Mine filters work within each view. Details show assignees and status updates. The Evidence section holds group-visible notes and photos up to 10 MB.
+- Members shows the directory, optional flat/building locations beneath names beside titles, phone numbers, pending invitations, and owner/manager role controls beside each member. A Back to tasks button sits above the Members heading. Duplicate names remain separate accounts and show identity hints to managers.
 - Profile has personal details, a compact **Role requests** section, and Sign out. Members can request a title or task-management access. Only the owner can grant task-management access. Settings holds text size only.
 - Role requests allow one pending request at a time and up to three new requests in any rolling seven-day window. The Members directory shows a person's title without access labels or account IDs; access remains editable in the member dialog. Assignees can choose **Reassign…** from their status menu. Application notices clear after five seconds.
 

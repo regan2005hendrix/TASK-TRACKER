@@ -65,8 +65,8 @@ vi.mock('./supabaseClient', () => ({
         return Promise.resolve({ data: null, error: null });
       }
       const taskId = crypto.randomUUID();
-      const complaint = name === 'submit_group_complaint';
-      db.tasks.push({ id: taskId, group_id: args.p_group_id, title: args.p_title, details: args.p_details, kind: complaint ? 'Complaint' : args.p_kind, deadline: args.p_deadline, creator_id: db.currentUser.id });
+      const complaint = name === 'submit_group_complaint', meeting = name === 'create_group_meeting';
+      db.tasks.push({ id: taskId, group_id: args.p_group_id, title: args.p_title, details: args.p_details, kind: complaint ? 'Complaint' : meeting ? 'Meeting' : args.p_kind, deadline: meeting ? args.p_meeting_date : args.p_deadline, meeting_start_at: args.p_start_at, meeting_end_at: args.p_end_at, creator_id: db.currentUser.id });
       const assignees = complaint ? [db.groups.find(group => group.id === args.p_group_id).owner_id] : args.p_assignees;
       assignees.forEach(assignee_id => db.task_assignments.push({ id: crypto.randomUUID(), task_id: taskId, group_id: args.p_group_id, assignee_id, status: 'Open' }));
       queueMicrotask(() => db.channels.forEach(channel => channel.handlers.filter(item => item.table === 'tasks').forEach(item => item.callback())));
@@ -180,6 +180,30 @@ it('lets a member leave a note that another group member can read', async () => 
   const secondView = render(<SharedWorkspace />);
   await person.click(await within(secondView.container).findByRole('button', { name: 'Repair tap' }));
   expect(within(secondView.container).getByText('An electrician needs to check the wire.')).toBeTruthy();
+  const evidenceArea = secondView.container.querySelector('.evidence');
+  const historyArea = secondView.container.querySelector('.history');
+  expect(within(evidenceArea).getByText('An electrician needs to check the wire.')).toBeTruthy();
+  expect(within(evidenceArea).getByRole('button', { name: 'Leave a note' })).toBeTruthy();
+  expect(within(historyArea).queryByText('An electrician needs to check the wire.')).toBeNull();
+});
+
+it('creates a meeting with a date and a start-to-end time range', async () => {
+  const person = userEvent.setup();
+  render(<SharedWorkspace />);
+  await person.click(await screen.findByRole('button', { name: 'New task' }));
+  await person.selectOptions(screen.getByRole('combobox', { name: 'Type' }), 'Meeting');
+  await person.type(screen.getByRole('textbox', { name: 'Title' }), 'Monthly committee meeting');
+  await person.type(screen.getByLabelText('Meeting date'), '2026-12-05');
+  await person.type(screen.getByLabelText('Start time'), '10:00');
+  await person.type(screen.getByLabelText('End time'), '11:30');
+  await person.click(screen.getByRole('button', { name: 'Select all 3 members' }));
+  await person.click(screen.getByRole('button', { name: 'Schedule for 3 members' }));
+  await waitFor(() => expect(db.tasks).toHaveLength(1));
+  expect(db.tasks[0].kind).toBe('Meeting');
+  expect(db.tasks[0].deadline).toBe('2026-12-05');
+  expect(new Date(db.tasks[0].meeting_start_at).getHours()).toBe(10);
+  expect(new Date(db.tasks[0].meeting_end_at).getHours()).toBe(11);
+  expect((await screen.findAllByText(/10:00 am.*11:30 am/i)).length).toBeGreaterThan(0);
 });
 
 it('lets the current assignee reassign to a specialist and resets the task to Open', async () => {
@@ -233,7 +257,7 @@ it('keeps member access in Members and only role requests and sign out in Profil
   const back = screen.getByRole('button', { name: 'Back to tasks' });
   const heading = screen.getByRole('heading', { name: 'Members' });
   expect(back.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  await person.click(within((await screen.findByText('Regan Shah (A-104)')).closest('article')).getByRole('button', { name: 'Edit role and access' }));
+  await person.click(within((await screen.findByText('Regan Shah')).closest('article')).getByRole('button', { name: 'Edit role and access' }));
   await person.clear(screen.getByRole('textbox', { name: 'Role or title' }));
   await person.type(screen.getByRole('textbox', { name: 'Role or title' }), 'Electrician');
   await person.click(screen.getByRole('checkbox', { name: 'Can create and assign tasks' }));
@@ -277,6 +301,17 @@ it('keeps access labels and account IDs out of the Members directory', async () 
   const directory = document.querySelector('.directory-list');
   expect(directory.textContent).not.toMatch(/Task manager|Account [a-f\d]+|· Owner/);
   expect(directory.textContent).toContain('Secretary');
+});
+
+it('shows the flat and building location beside the title under a member name', async () => {
+  const person = userEvent.setup();
+  db.group_members[1].flat_label = '07 Building C Wing, 109 Floor';
+  render(<SharedWorkspace />);
+  await screen.findByRole('button', { name: 'New task' });
+  await person.click(screen.getByRole('button', { name: 'Members' }));
+  const row = screen.getByText('Regan Shah').closest('article');
+  expect(within(row).getByText('Resident · 07 Building C Wing, 109 Floor')).toBeTruthy();
+  expect(within(row).getByRole('button', { name: 'Edit role and access' })).toBeTruthy();
 });
 
 it('shows the seven-day request limit after three reviewed requests', async () => {

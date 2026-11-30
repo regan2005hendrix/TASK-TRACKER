@@ -43,18 +43,19 @@
 .workspace-v2 .status-picker select option,.workspace-v2 .filter select option{color:#191919;background:#fff}
 .workspace-v2 .description .detail-actions{width:auto;gap:8px;margin-bottom:12px}
 .workspace-v2 .description .detail-actions .secondary{font-size:14px}
-.workspace-v2 .table-head,.workspace-v2 .task-row{grid-template-columns:minmax(200px,1.6fr) minmax(180px,1fr) minmax(120px,.6fr) minmax(170px,.8fr)}
+.workspace-v2 .table-head,.workspace-v2 .task-row{grid-template-columns:minmax(200px,1.5fr) minmax(170px,.9fr) minmax(225px,.9fr) minmax(220px,.8fr)}
+.workspace-v2 .deadline{white-space:normal;line-height:1.4}
 .workspace-v2 .task-title{flex-wrap:wrap;gap:10px}
 .workspace-v2 .task-title .task-kind{font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.3px;background:#eee6f2;color:#563d68;border-radius:6px;padding:4px 6px}
 .workspace-v2 .task-detail{grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) minmax(180px,1fr) minmax(170px,.8fr);gap:20px;padding:24px}
 .workspace-v2 .task-detail>div{min-width:0}
 .workspace-v2 .task-detail .assignment-detail,.workspace-v2 .task-detail .evidence{border-left:1px solid #dedde2;padding-left:20px}
 .workspace-v2 .task-detail .history{padding-left:20px}
-.assignment-cell{display:grid;gap:5px;justify-items:start}
-.workspace-v2 .reassign-shortcut{color:#493565;text-decoration:underline;text-underline-offset:3px;font-size:13px;padding:4px 0}
+.assignment-cell{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.workspace-v2 .reassign-shortcut{color:#493565;text-decoration:underline;text-underline-offset:3px;font-size:13px;padding:4px 0;white-space:nowrap}
 .workspace-v2 .reassign-choices{display:grid;gap:8px;margin-top:18px}
 .workspace-v2 .reassign-choices .secondary{justify-content:flex-start;text-align:left}
-.aggregate-status{font-size:13px;font-weight:650;color:#393c3b}
+.aggregate-status{font-size:13px;font-weight:650;color:#393c3b;flex-basis:100%}
 .read-status{display:inline-block;font-size:13px;font-weight:650;border:1px solid #b8a027;background:#fff3bf;border-radius:8px;padding:8px 12px}
 .read-status.done{background:#276e48;color:white;border-color:#185237}.read-status.blocked{background:#a83d44;color:white;border-color:#812b32}
 .assignment-person{display:grid;gap:4px;padding:9px 0;border-bottom:1px solid #e9e8e3;font-size:13px;overflow-wrap:anywhere}
@@ -65,6 +66,14 @@
 .workspace-v2 .attach input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .workspace-v2 .attach:focus-within{outline:3px solid #7753a7}
 .workspace-v2 .evidence small{display:block;color:#555}
+.workspace-v2 .evidence-notes{border-top:1px solid #e4e0e7;margin-top:18px;padding-top:16px}
+.workspace-v2 .evidence-notes>button{width:100%;margin-bottom:14px}
+.workspace-v2 .evidence-notes h4{font-size:15px;margin:0 0 10px}
+.workspace-v2 .shared-note{padding:10px 0;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+.workspace-v2 .shared-note p{font-size:14px;line-height:1.5;margin:0 0 5px}
+.workspace-v2 .shared-note small{font-size:12px;line-height:1.4}
+.workspace-v2 .meeting-detail{border-left:3px solid #c8a524;padding-left:11px}
+.workspace-v2 .meeting-time-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .workspace-v2 .shared-panel{width:min(620px,100%)}
 .workspace-v2 .shared-panel .secondary{margin:16px 0}
 .workspace-v2 .shared-panel .notice{margin-top:14px}
@@ -83,4 +92,4 @@
 .workspace-v2 .shared-panel .checkbox-line input{width:18px;height:18px}
 @media(max-width:1150px){.workspace-v2 .task-detail{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-v2 .task-detail .history{border-left:0;border-top:1px solid #dedde2;padding:20px 0 0}.workspace-v2 .task-detail .evidence{border-left:0;border-top:1px solid #dedde2;padding:20px 0 0}}
 @media(max-width:800px){.workspace-v2 .topbar{height:auto;min-height:76px;flex-wrap:wrap;padding:14px}.workspace-v2 .topbar nav{width:100%;justify-content:space-between}.workspace-v2 .topbar nav button{display:inline-flex!important;font-size:12px}.workspace-v2 .topbar nav svg{display:none}.workspace-v2 .table-head{display:none}.workspace-v2 .task-row{grid-template-columns:1fr 145px}.workspace-v2 .task-title{grid-column:1/-1}.workspace-v2 .assignee,.workspace-v2 .deadline{grid-column:1}.workspace-v2 .assignment-cell{grid-column:2;grid-row:2/4}.directory-row{grid-template-columns:44px 1fr}.directory-contact{grid-column:2;grid-row:2;justify-content:flex-start}}
-@media(max-width:520px){.workspace-v2 .topbar{gap:9px}.workspace-v2 .group-select{max-width:145px;min-width:90px}.workspace-v2 .topbar nav{gap:6px}.workspace-v2 .topbar nav button{font-size:11px}.workspace-v2 .page-heading{align-items:flex-start}.workspace-v2 .page-heading h1{font-size:24px}.workspace-v2 .page-heading .primary{font-size:12px;padding:9px}.workspace-v2 .task-detail{grid-template-columns:1fr}.workspace-v2 .task-detail .assignment-detail,.workspace-v2 .task-detail .history,.workspace-v2 .task-detail .evidence{border-left:0;border-top:1px solid #dedde2;padding:18px 0 0}.directory-row{padding:12px;gap:10px}.directory-contact{font-size:12px}.directory-person strong{font-size:15px}.pending-invite{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){.workspace-v2 .topbar{gap:9px}.workspace-v2 .group-select{max-width:145px;min-width:90px}.workspace-v2 .topbar nav{gap:6px}.workspace-v2 .topbar nav button{font-size:11px}.workspace-v2 .page-heading{align-items:flex-start}.workspace-v2 .page-heading h1{font-size:24px}.workspace-v2 .page-heading .primary{font-size:12px;padding:9px}.workspace-v2 .task-detail{grid-template-columns:1fr}.workspace-v2 .task-detail .assignment-detail,.workspace-v2 .task-detail .history,.workspace-v2 .task-detail .evidence{border-left:0;border-top:1px solid #dedde2;padding:18px 0 0}.workspace-v2 .meeting-time-fields{grid-template-columns:1fr}.directory-row{padding:12px;gap:10px}.directory-contact{font-size:12px}.directory-person strong{font-size:15px}.pending-invite{align-items:flex-start;flex-direction:column}}
