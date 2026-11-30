@@ -163,7 +163,7 @@ it('lets an ordinary member submit a complaint to the owner without task-managem
   expect(db.task_assignments[0].assignee_id).toBe(ownerId);
 });
 
-it('keeps role controls and sign out in Profile while Settings holds display preferences', async () => {
+it('keeps member access in Members and only role requests and sign out in Profile', async () => {
   const person = userEvent.setup();
   render(<SharedWorkspace />);
   await screen.findByRole('button', { name: 'New task' });
@@ -174,16 +174,29 @@ it('keeps role controls and sign out in Profile while Settings holds display pre
   expect(within(settings).queryByText('Manage member roles')).toBeNull();
   expect(within(settings).queryByText('Sign out')).toBeNull();
   await person.click(screen.getByRole('button', { name: 'Profile' }));
-  expect(within(screen.getByRole('dialog')).getByText('Manage member roles')).toBeTruthy();
-  await person.click(within(screen.getByRole('dialog')).getAllByRole('button', { name: 'Edit' })[1]);
+  expect(within(screen.getByRole('dialog')).queryByText(/My role in/)).toBeNull();
+  expect(within(screen.getByRole('dialog')).queryByText('Manage member roles')).toBeNull();
+  expect(within(screen.getByRole('dialog')).getByText('Role requests')).toBeTruthy();
+  expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Sign out' })).toBeTruthy();
+  await person.click(screen.getByRole('button', { name: 'Members' }));
+  await person.click(within((await screen.findByText('Regan Shah (A-104)')).closest('article')).getByRole('button', { name: 'Edit role and access' }));
   await person.clear(screen.getByRole('textbox', { name: 'Role or title' }));
   await person.type(screen.getByRole('textbox', { name: 'Role or title' }), 'Electrician');
   await person.click(screen.getByRole('checkbox', { name: 'Can create and assign tasks' }));
   await person.click(screen.getByRole('button', { name: 'Save member' }));
   await waitFor(() => expect(db.group_members[1].role_label).toBe('Electrician'));
   expect(db.group_members[1].can_manage_tasks).toBe(true);
-  await person.click(screen.getByRole('button', { name: 'Profile' }));
-  expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Sign out' })).toBeTruthy();
+});
+
+it('offers an email draft addressed to the exact pending invitee', async () => {
+  const person = userEvent.setup();
+  db.group_invitations = [{ group_id: groupId, email: 'jude@example.com', flat_label: 'B-107', role_label: '', can_manage_tasks: false }];
+  render(<SharedWorkspace />);
+  await screen.findByRole('button', { name: 'New task' });
+  await person.click(screen.getByRole('button', { name: 'Members' }));
+  const draft = await screen.findByRole('link', { name: 'Open email draft' });
+  expect(decodeURIComponent(draft.getAttribute('href'))).toContain('mailto:jude@example.com?');
+  expect(decodeURIComponent(draft.getAttribute('href'))).toContain('sign in with this Google account: jude@example.com');
 });
 
 it('lets a member request a title in Profile while their task access stays unchanged until approval', async () => {
