@@ -265,4 +265,54 @@ it('lets a member request a title in Profile while their task access stays uncha
   await waitFor(() => expect(db.role_requests[0].requested_role).toBe('Electrician'));
   expect(db.group_members[1].role_label).toBe('Resident');
   expect(db.group_members[1].can_manage_tasks).toBe(false);
+  expect(screen.queryByRole('button', { name: 'Send role request' })).toBeNull();
+  expect(screen.getByText(/pending role request/i)).toBeTruthy();
 });
+
+it('keeps access labels and account IDs out of the Members directory', async () => {
+  const person = userEvent.setup();
+  render(<SharedWorkspace />);
+  await screen.findByRole('button', { name: 'New task' });
+  await person.click(screen.getByRole('button', { name: 'Members' }));
+  const directory = document.querySelector('.directory-list');
+  expect(directory.textContent).not.toMatch(/Task manager|Account [a-f\d]+|· Owner/);
+  expect(directory.textContent).toContain('Secretary');
+});
+
+it('shows the seven-day request limit after three reviewed requests', async () => {
+  const person = userEvent.setup();
+  db.currentUser = { id: secondId, email: 'second@example.com', user_metadata: { full_name: 'Regan Shah' } };
+  db.role_requests = ['Approved', 'Declined', 'Approved'].map((status, index) => ({
+    id: `request-${index}`, group_id: groupId, member_id: secondId,
+    requested_role: 'Electrician', wants_task_management: false,
+    status, created_at: new Date().toISOString(),
+  }));
+  render(<SharedWorkspace />);
+  await screen.findByRole('button', { name: 'New complaint' });
+  await person.click(screen.getByRole('button', { name: 'Profile' }));
+  expect(screen.getByText(/sent 3 role requests in the last 7 days/i)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Send role request' })).toBeNull();
+});
+
+it('offers Reassign in the assignee status menu', async () => {
+  const person = userEvent.setup();
+  db.tasks = [{ id: 'task-1', group_id: groupId, title: 'Repair tap', details: '', kind: 'Task', creator_id: ownerId, deadline: '2026-12-02' }];
+  db.task_assignments = [{ id: 'assignment-1', task_id: 'task-1', group_id: groupId, assignee_id: ownerId, status: 'Open' }];
+  render(<SharedWorkspace />);
+  const picker = await screen.findByRole('combobox', { name: 'My status for Repair tap' });
+  expect(within(picker).getByRole('option', { name: 'Reassign…' })).toBeTruthy();
+  await person.selectOptions(picker, '__reassign__');
+  expect(await screen.findByRole('heading', { name: 'Reassign task' })).toBeTruthy();
+  expect(picker.value).toBe('Open');
+});
+
+it('clears an application notice after five seconds', async () => {
+  const person = userEvent.setup();
+  db.tasks = [{ id: 'task-1', group_id: groupId, title: 'Repair tap', details: '', kind: 'Task', creator_id: ownerId, deadline: '2026-12-02' }];
+  db.task_assignments = [{ id: 'assignment-1', task_id: 'task-1', group_id: groupId, assignee_id: ownerId, status: 'Open' }];
+  render(<SharedWorkspace />);
+  const picker = await screen.findByRole('combobox', { name: 'My status for Repair tap' });
+  await person.selectOptions(picker, 'In progress');
+  expect((await screen.findByRole('status')).textContent).toContain('Your update was saved.');
+  await waitFor(() => expect(screen.queryByText('Your update was saved.')).toBeNull(), { timeout: 6200 });
+}, 8000);

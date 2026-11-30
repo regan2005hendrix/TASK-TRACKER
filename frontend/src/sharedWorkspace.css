@@ -51,6 +51,9 @@
 .workspace-v2 .task-detail .assignment-detail,.workspace-v2 .task-detail .evidence{border-left:1px solid #dedde2;padding-left:20px}
 .workspace-v2 .task-detail .history{padding-left:20px}
 .assignment-cell{display:grid;gap:5px;justify-items:start}
+.workspace-v2 .reassign-shortcut{color:#493565;text-decoration:underline;text-underline-offset:3px;font-size:13px;padding:4px 0}
+.workspace-v2 .reassign-choices{display:grid;gap:8px;margin-top:18px}
+.workspace-v2 .reassign-choices .secondary{justify-content:flex-start;text-align:left}
 .aggregate-status{font-size:13px;font-weight:650;color:#393c3b}
 .read-status{display:inline-block;font-size:13px;font-weight:650;border:1px solid #b8a027;background:#fff3bf;border-radius:8px;padding:8px 12px}
 .read-status.done{background:#276e48;color:white;border-color:#185237}.read-status.blocked{background:#a83d44;color:white;border-color:#812b32}
