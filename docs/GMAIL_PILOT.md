@@ -1,6 +1,6 @@
 # Gmail email pilot
 
-The user chose a no-domain pilot on 30 November 2026. Resend was signed in but cannot send normal member email without a verified domain. This pilot uses Google Apps Script `MailApp` under the owner's Google account. Members will see that Gmail address as sender. The personal Gmail Apps Script quota is 100 recipients per day; this is a small-group pilot, not a 100-member meeting broadcast service.
+The user chose a no-domain pilot on 30 November 2026. Resend was signed in but cannot send normal member email without a verified domain. This pilot uses Google Apps Script `MailApp` under `regan2005hendrix@gmail.com`. Members will see that Gmail address as sender. The personal Gmail Apps Script quota is 100 recipients per day; this is a small-group pilot, not a 100-member meeting broadcast service.
 
 ## Current state
 
@@ -18,7 +18,7 @@ The owner must enter the new sender credential and approve Google's send-mail pe
 3. In the Apps Script project's **Project Settings → Script Properties**, add `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `TASK_TRACKER_MAIL_TOKEN`. The URL and publishable key are the existing values in the local frontend config; the token is the same secret from step 2. Do not use the Supabase service-role key.
 4. In Apps Script, select `sendPilotSelfTest` and Run. Google will ask for permission to send email and make external requests. Approve only after reviewing the exact scopes. Verify the self-test email arrives in the owner's inbox.
 5. Select `installTaskTrackerTrigger` and Run. This creates one 15-minute trigger. In **Triggers**, verify one `sendTaskTrackerEmails` trigger exists.
-6. In the live app, as a group owner, open **Group settings**, set quiet hours and time zone, then enable email notifications. Create one disposable task assigned to the owner. Run `sendTaskTrackerEmails` manually. Verify the owner gets exactly one assignment email and the outbox row is marked `sent`. Update the task status, then check that no future reminders are sent for it.
+6. In the live app, sign in as the actual owner of the pilot group, open **Group settings**, set quiet hours and time zone, then enable email notifications. The Google account used for the sender script may be a different account from the group owner. Create one disposable task assigned to the sender account. Run `sendTaskTrackerEmails` manually. Verify the sender account gets exactly one assignment email and the outbox row is marked `sent`. Update the task status, then check that no future reminders are sent for it.
 
 ## Behavior and limits
 
