@@ -17,7 +17,7 @@ Sign in with Google. The group owner creates a group and saves invitations for s
 - Profile has personal details, a compact **Role requests** section, and Sign out. Members can request a title or task-management access. Only the owner can grant task-management access. Settings holds text size only.
 - Role requests allow one pending request at a time and up to three new requests in any rolling seven-day window. The Members directory shows a person's title without access labels or account IDs; access remains editable in the member dialog. Assignees can choose **Reassign…** from their status menu. Application notices clear after five seconds.
 
-Email reminders, automatic invitation and role-request email, and WhatsApp are **not connected**. One notification channel, email, is planned. It needs a verified sender and delivery provider. The earlier browser-local prototype's quiet-hour preferences do not send notifications.
+The no-domain Gmail email pilot is being connected. The database outbox, quiet-hour controls, and Google Apps Script sender code exist, but sender credentials, Google authorization, the time trigger, and a delivery test are still pending. Email is **off by default**. See [Gmail pilot setup](docs/GMAIL_PILOT.md). Invitation and role-request emails still use manual drafts; WhatsApp is not connected.
 
 ## Run locally
 

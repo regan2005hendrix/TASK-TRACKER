@@ -7,7 +7,7 @@ import { JSDOM } from 'jsdom';
 
 const db = vi.hoisted(() => ({
   currentUser: null, profiles: [], member_contacts: [], groups: [], group_members: [],
-  group_invitations: [], role_requests: [], tasks: [], task_assignments: [], task_events: [], task_evidence: [], channels: [],
+  group_invitations: [], group_email_settings: [], role_requests: [], tasks: [], task_assignments: [], task_events: [], task_evidence: [], channels: [],
 }));
 vi.mock('./supabaseClient', () => ({
   signInWithGoogle: vi.fn(),
@@ -21,7 +21,7 @@ vi.mock('./supabaseClient', () => ({
       const q = { table, operation: 'select', payload: null, filters: [], one: false,
         select() { return this; }, eq(key, value) { this.filters.push(row => row[key] === value); return this; },
         in(key, values) { this.filters.push(row => values.includes(row[key])); return this; },
-        order() { return this; }, single() { this.one = true; return this; },
+        order() { return this; }, single() { this.one = true; return this; }, maybeSingle() { this.one = true; return this; },
         upsert(value) { this.operation = 'upsert'; this.payload = value; return this; },
         insert(value) { this.operation = 'insert'; this.payload = value; return this; },
         update(value) { this.operation = 'update'; this.payload = value; return this; },
@@ -30,7 +30,7 @@ vi.mock('./supabaseClient', () => ({
           let rows = db[this.table].filter(row => this.filters.every(test => test(row)));
           if (this.operation === 'upsert') {
             const value = this.payload;
-            if (!db[this.table].some(row => row.id === value.id || row.user_id === value.user_id)) db[this.table].push(value);
+            if (!db[this.table].some(row => row.id === value.id || row.user_id === value.user_id || row.group_id === value.group_id && this.table === 'group_email_settings')) db[this.table].push(value);
           }
           if (this.operation === 'insert') {
             rows = (Array.isArray(this.payload) ? this.payload : [this.payload]).map(value => ({ id: crypto.randomUUID(), ...value }));
@@ -42,7 +42,7 @@ vi.mock('./supabaseClient', () => ({
             queueMicrotask(() => db.channels.forEach(channel => channel.handlers.filter(item => item.table === this.table).forEach(item => item.callback())));
           }
           if (this.operation === 'delete') db[this.table] = db[this.table].filter(row => !rows.includes(row));
-          return { data: this.one ? rows[0] : rows, error: null };
+          return { data: this.one ? rows[0] || null : rows, error: null };
         }).then(resolve, reject); },
       }; return q;
     },
@@ -103,7 +103,7 @@ beforeEach(() => {
     { group_id: groupId, user_id: secondId, flat_label: 'A-104', role_label: 'Resident', can_manage_tasks: false },
     { group_id: groupId, user_id: thirdId, flat_label: 'A-106', role_label: 'Secretary', can_manage_tasks: true },
   ];
-  db.group_invitations = []; db.role_requests = []; db.tasks = []; db.task_assignments = []; db.task_events = []; db.task_evidence = []; db.channels = [];
+  db.group_invitations = []; db.group_email_settings = []; db.role_requests = []; db.tasks = []; db.task_assignments = []; db.task_events = []; db.task_evidence = []; db.channels = [];
 });
 afterEach(cleanup);
 
