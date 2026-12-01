@@ -1,5 +1,10 @@
 :root{font-family:Inter,Arial,sans-serif;color:#151619;background:#faf9eb;font-synthesis:none;--amber:#ffbf00;--gold:#b19a13;--line:#d9d9d1}
 
+.install-app{border-top:1px solid #dedde2;margin-top:24px;padding-top:20px}
+.install-app h3{font-size:18px;margin:0 0 8px}
+.install-app p{font-size:14px;line-height:1.5;margin:8px 0 12px}
+.install-app .secondary{margin:4px 0 10px}
+
 * {
   box-sizing: border-box;
 }

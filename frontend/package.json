@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --no-experimental-webstorage ./node_modules/vitest/vitest.mjs run src/App.test.jsx src/SharedWorkspace.test.jsx src/sharedModel.test.js",
+    "test": "node --no-experimental-webstorage ./node_modules/vitest/vitest.mjs run src/App.test.jsx src/SharedWorkspace.test.jsx src/sharedModel.test.js src/InstallApp.test.jsx",
     "dev": "vite",
     "build": "vite build && node scripts/prepare-sites-build.mjs",
     "preview": "vite preview",
