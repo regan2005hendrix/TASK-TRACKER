@@ -119,3 +119,9 @@ Component interaction tests and setup documentation were added during the fronte
 - Verified a self-test from the sender's Google account and a real assignment email for the live **Email pilot check** task in the sender's Gmail inbox. The private outbox showed one sent attempt and recorded the assignee's Done update. The task moved from the active list to Task history.
 - Verified quiet-hour deferral with a second task: at 19:29 Asia/Kolkata and a temporary 19:00–08:00 quiet period, a sender run left the email pending with zero attempts. Restoring 20:00–08:00 and running again produced one sent outbox attempt and a received Gmail message. The assignee closed the task, and the normal quiet hours were confirmed in the database.
 - Due-tomorrow and overdue sends still require observation in their real time windows. Invitations and role requests still use manual email drafts.
+
+## Ship — installable phone app, 1 December 2026
+
+- Added a web app manifest, branded 192/512-pixel and maskable icons, an Apple touch icon, and an Install Task Tracker section in Settings. The browser's install prompt is used when available; Android and iPhone menu instructions remain visible as fallback. No task data or API requests are cached, so shared tasks still require internet access.
+- The install-prompt interaction test and all 24 existing frontend tests passed. The production build, four hosting-contract tests, and a manifest/icon size check passed. The local Settings dialog and the signed-in production Settings dialog both showed installation guidance; the production URL returned HTTP 200 for the page, manifest, and all manifest icons.
+- A physical Android or iPhone installation and Google sign-in from the installed app have not yet been verified.
