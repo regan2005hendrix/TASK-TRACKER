@@ -64,6 +64,23 @@ vi.mock('./supabaseClient', () => ({
         }
         return Promise.resolve({ data: null, error: null });
       }
+      if (name === 'review_complaint') {
+        const task = db.tasks.find(item => item.id === args.p_task_id);
+        const assigned = db.task_assignments.filter(item => item.task_id === task?.id);
+        if (task?.kind !== 'Complaint' || task.creator_id !== db.currentUser.id
+          || !assigned.length || assigned.some(item => item.status !== 'Done')
+          || (!args.p_confirm && !args.p_note.trim())) {
+          return Promise.resolve({ data: null, error: { message: 'Complaint review is not allowed' } });
+        }
+        task.complaint_confirmed_at = args.p_confirm ? new Date().toISOString() : null;
+        if (!args.p_confirm) assigned.forEach(item => { item.status = 'Open'; });
+        db.task_events.push({ id: crypto.randomUUID(), task_id: task.id, assignment_id: assigned[0].id,
+          actor_id: db.currentUser.id, status: args.p_confirm ? 'Done' : 'Open',
+          event_type: 'review', note: args.p_confirm ? 'Reporter confirmed fixed.' : `Reporter reopened: ${args.p_note}`,
+          created_at: new Date().toISOString() });
+        queueMicrotask(() => db.channels.forEach(channel => channel.handlers.filter(item => item.table === 'tasks').forEach(item => item.callback())));
+        return Promise.resolve({ data: null, error: null });
+      }
       const taskId = crypto.randomUUID();
       const complaint = name === 'submit_group_complaint', meeting = name === 'create_group_meeting';
       db.tasks.push({ id: taskId, group_id: args.p_group_id, title: args.p_title, details: args.p_details, kind: complaint ? 'Complaint' : meeting ? 'Meeting' : args.p_kind, deadline: meeting ? args.p_meeting_date : args.p_deadline, meeting_start_at: args.p_start_at, meeting_end_at: args.p_end_at, creator_id: db.currentUser.id });
@@ -220,7 +237,7 @@ it('lets the current assignee reassign to a specialist and resets the task to Op
   await waitFor(() => expect(db.task_assignments[0].assignee_id).toBe(thirdId));
   expect(db.task_assignments[0].status).toBe('Open');
   await person.click(screen.getByRole('button', { name: 'Active tasks' }));
-  expect(screen.getByRole('button', { name: 'Repair tap' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Repair tap' })).toBeNull();
 });
 
 it('lets an ordinary member submit a complaint to the owner without task-management access', async () => {
@@ -236,6 +253,44 @@ it('lets an ordinary member submit a complaint to the owner without task-managem
   expect(db.tasks[0].kind).toBe('Complaint');
   expect(db.tasks[0].deadline).toBeNull();
   expect(db.task_assignments[0].assignee_id).toBe(ownerId);
+});
+
+it('hides unrelated work from an ordinary member while retaining their own complaint', async () => {
+  db.group_members[2].can_manage_tasks = false;
+  db.currentUser = { id: thirdId, email: 'third@example.com', user_metadata: { full_name: 'Regan D Souza' } };
+  db.tasks = [
+    { id: 'private-task', group_id: groupId, title: 'Private repair', details: '', kind: 'Task', creator_id: ownerId, deadline: '2026-12-05' },
+    { id: 'my-complaint', group_id: groupId, title: 'My water complaint', details: '', kind: 'Complaint', creator_id: thirdId, deadline: null },
+  ];
+  db.task_assignments = [
+    { id: 'assignment-1', task_id: 'private-task', group_id: groupId, assignee_id: secondId, status: 'Open' },
+    { id: 'assignment-2', task_id: 'my-complaint', group_id: groupId, assignee_id: ownerId, status: 'Open' },
+  ];
+  render(<SharedWorkspace />);
+  expect(await screen.findByRole('button', { name: 'My water complaint' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Private repair' })).toBeNull();
+  expect(screen.getByText('My water complaint')).toBeTruthy();
+});
+
+it('waits for the complaint reporter, then confirms or reopens with a reason', async () => {
+  const person = userEvent.setup();
+  db.currentUser = { id: secondId, email: 'second@example.com', user_metadata: { full_name: 'Regan Shah' } };
+  db.tasks = [{ id: 'complaint-1', group_id: groupId, title: 'Water supply interrupted', details: '',
+    kind: 'Complaint', creator_id: secondId, deadline: null, complaint_confirmed_at: null }];
+  db.task_assignments = [{ id: 'assignment-1', task_id: 'complaint-1', group_id: groupId, assignee_id: ownerId, status: 'Done' }];
+  render(<SharedWorkspace />);
+  await person.click(await screen.findByRole('button', { name: 'Water supply interrupted' }));
+  expect(screen.getByText('Waiting for the reporter to confirm the fix')).toBeTruthy();
+  await person.click(screen.getByRole('button', { name: 'Confirm fixed' }));
+  await waitFor(() => expect(db.tasks[0].complaint_confirmed_at).toBeTruthy());
+  expect(await screen.findByText('Reporter confirmed fixed')).toBeTruthy();
+  await person.click(screen.getByRole('button', { name: 'Reopen complaint' }));
+  await person.type(screen.getByRole('textbox', { name: 'What is still wrong?' }), 'Water is still off on floor three.');
+  await person.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Reopen complaint' }));
+  await waitFor(() => expect(db.task_assignments[0].status).toBe('Open'));
+  expect(db.tasks[0].complaint_confirmed_at).toBeNull();
+  expect(await screen.findByRole('button', { name: 'Water supply interrupted' })).toBeTruthy();
+  expect(screen.getByText(/Reporter reopened: Water is still off on floor three/)).toBeTruthy();
 });
 
 it('keeps member access in Members and only role requests and sign out in Profile', async () => {

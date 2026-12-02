@@ -1,5 +1,12 @@
 # Shared backend and Google sign-in
 
+## Privacy and complaint review — 2 December 2026
+
+- `20261202052528_complaint_privacy_and_review.sql` was applied manually in the REGAN2 Task Tracker SQL Editor. It limits ordinary members to assignments and complaints they filed; the owner and owner-granted task managers can read all group work. The same rule covers assignment rows, update events, evidence metadata, and private evidence files. It adds reporter confirmation/reopen with a required reason, and resets the reminder cycle on reopen.
+- A rolled-back database probe created an assigned task, an unrelated task, and a complaint. An ordinary member saw the assigned task and their complaint, the owner saw all three, and a nonmember saw none. A second rolled-back probe confirmed a reporter could confirm and reopen a Done complaint with two review events and an Open assignment. A follow-up count found zero retained probe tasks.
+- The React tests, build and hosting-contract tests passed locally. A resident's real phone onboarding, cross-account evidence read, assignment email delivery for the new building group, and meeting display still require a live pilot. Do not claim those checks passed from SQL probes alone.
+- The migration was run through SQL Editor; CLI migration history is not reconciled. Do not run `supabase db push` against this project until history has been reconciled.
+
 ## Current state — 30 November 2026
 
 - Dedicated Supabase project: `wyqxwzrevhvrdouwjorm` in REGAN2.

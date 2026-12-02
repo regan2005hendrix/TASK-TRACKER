@@ -47,6 +47,12 @@
 .workspace-v2 .deadline{white-space:normal;line-height:1.4}
 .workspace-v2 .task-title{flex-wrap:wrap;gap:10px}
 .workspace-v2 .task-title .task-kind{font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.3px;background:#eee6f2;color:#563d68;border-radius:6px;padding:4px 6px}
+.workspace-v2 .task-title .review-badge{font-size:11px;font-weight:700;background:#fcebc1;color:#694707;border-radius:6px;padding:4px 6px}
+.workspace-v2 .complaint-review{margin:16px 0;padding:15px;border:1px solid #dec879;border-radius:10px;background:#fff9e8}
+.workspace-v2 .complaint-review strong{font-size:14px}
+.workspace-v2 .complaint-review p{font-size:13px;line-height:1.45;margin:8px 0 0}
+.workspace-v2 .review-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.workspace-v2 .review-actions button{font-size:13px;min-height:40px;padding:8px 12px}
 .workspace-v2 .task-detail{grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) minmax(180px,1fr) minmax(170px,.8fr);gap:20px;padding:24px}
 .workspace-v2 .task-detail>div{min-width:0}
 .workspace-v2 .task-detail .assignment-detail,.workspace-v2 .task-detail .evidence{border-left:1px solid #dedde2;padding-left:20px}
