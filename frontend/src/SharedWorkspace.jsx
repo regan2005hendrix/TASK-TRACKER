@@ -264,6 +264,17 @@ export function SharedWorkspace() {
       if (status !== assignment.status) check(await supabase.from('task_assignments').update({ status }).eq('id', assignment.id).select('id').single());
       if (note.trim()) check(await supabase.from('task_events').insert({ task_id: assignment.task_id, assignment_id: assignment.id, actor_id: user.id, status, note: note.trim(), event_type: 'note' }));
       await loadGroup(); await loadTaskDetail(assignment.task_id); setPanel(''); setMessage('Your update was saved.');
+      if (status === 'Done') {
+        try {
+          const session = check(await supabase.auth.getSession()).session;
+          const response = await fetch('/api/slack/completed', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+            body: JSON.stringify({ assignmentId: assignment.id }),
+          });
+          if (response.status === 503 && group?.name === 'Slack') setMessage('Task saved, but Slack integration is not connected yet.');
+          else if (!response.ok && response.status !== 503) setMessage('Task saved, but its Slack completion reply could not be sent.');
+        } catch { setMessage('Task saved, but its Slack completion reply could not be sent.'); }
+      }
     });
   }
   async function postNote(event, taskId) {
