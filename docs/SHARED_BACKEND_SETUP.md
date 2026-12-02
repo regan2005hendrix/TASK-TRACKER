@@ -1,5 +1,11 @@
 # Shared backend and Google sign-in
 
+## Fresh building pilot — 2 December 2026
+
+- Applied `20261202111218_add_assignee_to_existing_task.sql` manually in the dedicated REGAN2 project. It clears a complaint's previous confirmation when a manager adds a new assignee. The frontend keeps existing assignments and starts each added member at Open. The signed-in production view showed the Add assignee picker; 29 frontend and five server tests plus the production build passed. A real two-account add-and-email flow remains to be observed.
+- With the user's explicit confirmation, cleared all Task Tracker pilot accounts and records: 2 Auth users, 2 groups, 7 tasks, assignments, events, evidence metadata, invitations, role requests, email jobs and the three Storage files. Follow-up database counts were zero for all user-facing tables, both file buckets, and the outbox. The storage buckets, schema, OAuth configuration, Apps Script trigger and one private sender credential remain. New groups start with email off.
+- The older verification notes below describe historical checks on data that has now been removed. CLI migration history remains unreconciled; do not run `supabase db push` until it is reconciled.
+
 ## Privacy and complaint review — 2 December 2026
 
 - `20261202052528_complaint_privacy_and_review.sql` was applied manually in the REGAN2 Task Tracker SQL Editor. It limits ordinary members to assignments and complaints they filed; the owner and owner-granted task managers can read all group work. The same rule covers assignment rows, update events, evidence metadata, and private evidence files. It adds reporter confirmation/reopen with a required reason, and resets the reminder cycle on reopen.
@@ -39,4 +45,4 @@
 
 ## Functional limits
 
-Invitations and role requests are database records; no automatic email is sent yet. Each pending invitation offers a preaddressed email draft that the owner must send manually. Owners or task managers review role requests inside Profile. A sender provider and verified domain are needed for automatic email delivery. Shared photo evidence is implemented in private Storage but awaits a full two-account upload/read check. Reminder email, quiet-hour scheduling and WhatsApp are not connected. The browser-local sample prototype stores its photos only in the browser.
+Invitations and role requests are database records; each pending invitation offers a preaddressed email draft that the owner must send manually. Role requests appear in Profile for the requester and are reviewed in Members by authorized people. The no-domain Gmail Apps Script pilot sends assignment email and is configured for quiet hours, but each fresh group must enable it and verify delivery. Due/overdue delivery and shared photo access for a new resident remain unverified. WhatsApp is not connected. The browser-local sample prototype stores its photos only in the browser.

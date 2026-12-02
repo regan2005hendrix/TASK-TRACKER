@@ -9,7 +9,7 @@ The user chose a no-domain pilot on 30 November 2026. Resend was signed in but c
 - The Triggers page shows one time-based `sendTaskTrackerEmails` trigger; `installTaskTrackerTrigger` configures it for every 5 minutes.
 - The sender's Gmail inbox received a `Task Tracker email pilot check` self-test and an `Assigned: Email pilot check` task email. The task email contained the group, title, deadline, and live app link. The private outbox showed `sent`, one attempt, and a recorded assignee response after the assignee marked the task Done and found it in Task history.
 - A second assignment, `Quiet-hours email check`, was created with quiet hours temporarily set to **19:00–08:00 Asia/Kolkata**. At 19:29 local time the sender completed a run; the private outbox still showed `pending`, zero attempts, and no sent timestamp. After restoring **20:00–08:00**, a manual run sent the queued email once at 19:30. Gmail received it, and the outbox showed `sent` with one attempt. The assignee marked this task Done; the database showed Done and the restored hours.
-- Email is enabled for **Task Tracker Test**. New groups default to off. Due-tomorrow and overdue sends have not yet been observed in their real time windows; their rules are implemented in the database function.
+- The **Task Tracker Test** group and its data were cleared on 2 December 2026 for a fresh pilot. The Apps Script trigger and database sender credential remain connected, but no group currently has email enabled. New groups default to off. Due-tomorrow and overdue sends have not yet been observed in their real time windows; their rules are implemented in the database function.
 
 ## Reproduce or rotate the setup
 
