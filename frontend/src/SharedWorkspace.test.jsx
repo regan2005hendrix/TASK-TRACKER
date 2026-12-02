@@ -33,8 +33,12 @@ vi.mock('./supabaseClient', () => ({
             if (!db[this.table].some(row => row.id === value.id || row.user_id === value.user_id || row.group_id === value.group_id && this.table === 'group_email_settings')) db[this.table].push(value);
           }
           if (this.operation === 'insert') {
-            rows = (Array.isArray(this.payload) ? this.payload : [this.payload]).map(value => ({ id: crypto.randomUUID(), ...value }));
+            rows = (Array.isArray(this.payload) ? this.payload : [this.payload]).map(value => ({ id: crypto.randomUUID(), ...(this.table === 'task_assignments' ? { status: 'Open' } : {}), ...value }));
             db[this.table].push(...rows);
+            if (this.table === 'task_assignments') rows.forEach(row => {
+              const task = db.tasks.find(item => item.id === row.task_id);
+              if (task?.kind === 'Complaint') task.complaint_confirmed_at = null;
+            });
             queueMicrotask(() => db.channels.forEach(channel => channel.handlers.filter(item => item.table === this.table).forEach(item => item.callback())));
           }
           if (this.operation === 'update') {
@@ -238,6 +242,36 @@ it('lets the current assignee reassign to a specialist and resets the task to Op
   expect(db.task_assignments[0].status).toBe('Open');
   await person.click(screen.getByRole('button', { name: 'Active tasks' }));
   expect(screen.queryByRole('button', { name: 'Repair tap' })).toBeNull();
+});
+
+it('adds a plumber without removing the electrician and reactivates completed work', async () => {
+  const person = userEvent.setup();
+  db.tasks = [{ id: 'task-1', group_id: groupId, title: 'Repair service line', details: '', kind: 'Task', deadline: '2026-12-05', creator_id: ownerId }];
+  db.task_assignments = [{ id: 'assignment-1', task_id: 'task-1', group_id: groupId, assignee_id: secondId, status: 'Done' }];
+  render(<SharedWorkspace />);
+  await person.click(await screen.findByRole('button', { name: 'Task history' }));
+  await person.click(screen.getByRole('button', { name: 'Repair service line' }));
+  await person.click(screen.getByRole('button', { name: 'Add assignee' }));
+  await person.click(screen.getByRole('checkbox', { name: /Regan D Souza.*A-106/i }));
+  await person.click(screen.getByRole('button', { name: 'Add 1 member' }));
+  await waitFor(() => expect(db.task_assignments).toHaveLength(2));
+  expect(db.task_assignments.find(item => item.assignee_id === secondId)?.status).toBe('Done');
+  expect(db.task_assignments.find(item => item.assignee_id === thirdId)?.status).toBe('Open');
+  expect(await screen.findByRole('button', { name: 'Repair service line' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Task history' }).getAttribute('aria-pressed')).toBe('false');
+});
+
+it('lets the assigned member reopen their own Done task from Task history', async () => {
+  const person = userEvent.setup();
+  db.currentUser = { id: secondId, email: 'second@example.com', user_metadata: { full_name: 'Regan Shah' } };
+  db.tasks = [{ id: 'task-1', group_id: groupId, title: 'Check pump again', details: '', kind: 'Task', deadline: '2026-12-05', creator_id: ownerId }];
+  db.task_assignments = [{ id: 'assignment-1', task_id: 'task-1', group_id: groupId, assignee_id: secondId, status: 'Done' }];
+  render(<SharedWorkspace />);
+  await person.click(await screen.findByRole('button', { name: 'Task history' }));
+  await person.selectOptions(screen.getByLabelText('My status for Check pump again'), 'Open');
+  await waitFor(() => expect(db.task_assignments[0].status).toBe('Open'));
+  await person.click(screen.getByRole('button', { name: 'Active tasks' }));
+  expect(await screen.findByRole('button', { name: 'Check pump again' })).toBeTruthy();
 });
 
 it('lets an ordinary member submit a complaint to the owner without task-management access', async () => {
